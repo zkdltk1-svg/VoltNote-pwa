@@ -1,5 +1,5 @@
 const prefix = "voltnote-pwa-";
-const cacheName = prefix + "v1";
+const cacheName = prefix + "v2";
 const assets = [
   "./",
   "./index.html",
@@ -33,7 +33,11 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     (async () => {
       const cache = await caches.open(cacheName);
-      return (await cache.match(url.href)) || fetch(e.request);
+      const hit = await cache.match(url.href);
+      if (hit) return hit;
+      const response = await fetch(e.request);
+      if (response.ok) await cache.put(url.href, response.clone());
+      return response;
     })(),
   );
 });

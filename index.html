@@ -647,7 +647,14 @@
       navigator.serviceWorker
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
-        .then(() => {
+        .then(async () => {
+          const cache = await caches.open("voltnote-pwa-v2");
+          const paths = ["./", "./index.html", "./manifest.webmanifest", "./180.png", "./192.png", "./512.png"];
+          const missing = [];
+          for (const path of paths) {
+            if (!(await cache.match(path))) missing.push(path);
+          }
+          if (missing.length) await cache.addAll(missing);
           cacheStatus.textContent = "오프라인 사용 준비 완료";
         })
         .catch(
