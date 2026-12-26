@@ -1118,27 +1118,6 @@
       margin: 12px 0;
       color: #4e6388;
     }
-    .keypad {
-      display: flex;
-      gap: 6px;
-      padding: 7px 0 10px;
-      overflow: auto;
-      max-width: 100%;
-      scrollbar-width: thin;
-    }
-    .keypad button {
-      background: #f0f4fc;
-      color: #264374;
-      min-width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      font-size: 19px;
-      font-family: system-ui;
-    }
-    .keypad button:active,
-    .keypad button:hover {
-      background: #dbe8fe;
-    }
     .writeSkip {
       display: block;
       margin: 16px auto;
@@ -1288,7 +1267,7 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v8");
+          const cache = await caches.open("voltnote-pwa-v9");
           const paths = [
             "./",
             "./index.html",

@@ -13,6 +13,11 @@ const Grader = (() => {
       .normalize("NFC")
       .replace(/\s|\[|\]/g, "")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+      .replace(/(?:루트|sqrt)\(([0-9]+)\)/gi, "√$1")
+      .replace(/(?:루트|sqrt)(?=[0-9a-z(])/gi, "√")
+      .replace(/델타|delta/gi, "△")
+      .replace(/(?:ohm|옴)/gi, "Ω")
+      .replace(/(?:mm\^?2(?!\d)|mm제곱)/gi, "mm²")
       .replace(/㎜/g, "mm")
       .replace(/㎟/g, "mm²")
       .replace(/㎸/g, "kV")
@@ -417,6 +422,16 @@ const Grader = (() => {
       v = canonical(row.label);
     if (!x || !v) return 0;
     if (same(text, row.label, i, j)) return 3;
+    if (i === 429) {
+      const sequence = (value) =>
+        value
+          .replace(
+            /[㉠-㉭]/g,
+            (ch) => "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"[ch.codePointAt(0) - 0x3260],
+          )
+          .replace(/→|->|>/g, "");
+      if (sequence(x) === sequence(v)) return 3;
+    }
     if (i === 6 || i === 901 || i === 902 || (i >= 1600 && i <= 1605)) {
       const item = i >= 1600 ? i - 1600 : i === 902 ? j + 3 : j;
       const t = x.replace(/루트3|sqrt\(3\)|√\(3\)/g, "√3");

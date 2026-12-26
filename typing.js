@@ -1,10 +1,24 @@
 // Text comparison for practice only. Final scores still use Grader.
 const Typing = (() => {
   const stages = ["따라쓰기", "핵심어 채우기", "힌트 보고 쓰기", "실전 테스트"];
+  function typedChar(ch) {
+    if (/[①-⑳]/.test(ch)) return String(ch.codePointAt(0) - 9311);
+    if (/[㉠-㉭]/.test(ch))
+      return "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"[ch.codePointAt(0) - 0x3260];
+    if (/[ⓐ-ⓩ]/.test(ch))
+      return String.fromCharCode(97 + ch.codePointAt(0) - 0x24d0);
+    return /[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/.test(ch) ? ch : "";
+  }
   function compare(reference, value) {
-    const clean = (s) => Array.from(s.normalize("NFC").replace(/\s/g, ""));
-    const target = clean(reference),
-      actual = clean(value);
+    // The original expression stays visible. Only practice ignores notation.
+    const clean = (s) =>
+      Array.from(s.normalize("NFC")).flatMap((ch) => Array.from(typedChar(ch)));
+    const target = clean(reference);
+    let entry = value;
+    if (reference.includes("√")) entry = entry.replace(/루트|sqrt/gi, "");
+    if (reference.includes("△")) entry = entry.replace(/델타|delta/gi, "");
+    if (reference.includes("Ω")) entry = entry.replace(/옴|ohm/gi, "");
+    const actual = clean(entry);
     let correct = 0;
     while (correct < target.length && target[correct] === actual[correct])
       correct++;
@@ -75,16 +89,17 @@ const Typing = (() => {
       const result = compare(text, value);
       let pos = 0;
       return Array.from(text.normalize("NFC"), (ch) => {
-        if (/\s/.test(ch)) return ch;
+        const length = typedChar(ch).length;
+        if (!length) return esc(ch);
         const status =
-          pos < result.correct
+          pos + length <= result.correct
             ? "match"
-            : pos === result.correct
+            : pos <= result.correct
               ? result.wrong
                 ? "mistake"
                 : "cursor"
               : "";
-        pos++;
+        pos += length;
         return status
           ? '<span class="' + status + '">' + esc(ch) + "</span>"
           : esc(ch);
@@ -115,12 +130,12 @@ const Typing = (() => {
           n = s.line || 0;
         body = `<div class="row"><b class="blue">모범 답안${row.group ? " · " + esc(row.group) : ""}</b><small>${n + 1} / ${rows.length}줄</small></div>
         <div class="copySource"></div>
-        <textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="따라쓰기" id="copyInput" placeholder="위 문장을 따라 쓰세요. 띄어쓰기는 자유예요.">${esc(s.draft)}</textarea>
+        <textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="따라쓰기" id="copyInput" placeholder="한글·영문·숫자만 입력하세요.">${esc(s.draft)}</textarea>
         <div class="typeStatus" role="status"></div>
         <details><summary>전체 답안과 암기 단서</summary><div class="explain">${esc(q.ans)}</div>${q.memo ? `<p class="blue">${esc(q.memo)}</p>` : ""}</details>`;
       } else if (s.stage === 1) {
         const rows = chunks(q);
-        body = `<div class="row"><b class="blue">빈칸을 직접 채워 보세요</b><button class="pill" onclick="writer.assist()">${s.help ? "정답 닫기" : "정답 보기"}</button></div>
+        body = `<div class="row"><b class="blue">빈칸 채우기 · 기호 생략</b><button class="pill" onclick="writer.assist()">${s.help ? "정답 닫기" : "정답 보기"}</button></div>
         <div class="fillText">${rows.map((line) => "<div>" + line.map(({ text, id }) => (id == null ? esc(text) : `<input data-word="${id}" placeholder="${id + 1}" aria-label="핵심어 ${id + 1}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" style="width:${Math.min(22, Math.max(5, text.length + 2))}em" value="${attr(s.parts?.[id] || "")}">`)).join("") + "</div>").join("")}</div>
         <div class="typeStatus" role="status"></div><div id="wordKey" ${s.help ? "" : "hidden"}>${words(
           q,
@@ -198,7 +213,10 @@ const Typing = (() => {
       delete s.adjust;
       delete s.help;
       study();
-      if (!back && s.stage === 0) main.querySelector("#copyInput")?.focus();
+      if (!back)
+        main
+          .querySelector("#copyInput,[data-word],.slots input,textarea")
+          ?.focus();
     }
     function complete() {
       const s = db.s;
@@ -217,12 +235,12 @@ const Typing = (() => {
           r = compare(text, s.draft);
         main.querySelector(".copySource").innerHTML = copyMarkup(text, s.draft);
         status.textContent = r.complete
-          ? "✓ 정확하게 입력했어요"
+          ? "✓ 따라쓰기 완료"
           : r.wrong
             ? r.correct === r.total
               ? "끝에 더 입력한 글자를 지워 주세요."
               : r.correct + 1 + "번째 글자부터 확인하세요."
-            : `${r.correct} / ${r.total}자 · 공백 제외`;
+            : `${r.correct} / ${r.total}자 · 공백과 기호 제외`;
         status.classList.toggle("error", r.wrong);
         ready = r.complete;
       } else {
@@ -237,7 +255,7 @@ const Typing = (() => {
         ready = hits === targets.length;
         status.textContent = ready
           ? "✓ 모두 맞혔어요"
-          : hits + " / " + targets.length + "개 일치 · 띄어쓰기 무시";
+          : hits + " / " + targets.length + "개 일치 · 공백과 기호 제외";
       }
       status.classList.toggle("success", ready);
       main.querySelector("#writeNext").disabled = !ready;
@@ -245,83 +263,15 @@ const Typing = (() => {
     }
     function bind() {
       const s = db.s;
-      if (s.open || (!s.typing && !s.quiz)) return;
+      if (s.open || !s.typing || s.quiz || s.stage >= 2) return;
       const fields = Array.from(
         main.querySelectorAll(
           ".study textarea,.study input[type=text],.study [data-word]",
         ),
       );
       if (!fields.length) return;
-      const typing = s.typing && !s.quiz && s.stage < 2;
-      const pad = document.createElement("div");
-      pad.className = "keypad";
-      pad.setAttribute("aria-label", "전기 기호");
-      let active = fields[0];
-      const extras = typing
-        ? s.stage === 0
-          ? source().text
-          : words(current()).join("")
-        : "";
-      const symbols = [
-        ...new Set([
-          "√",
-          "²",
-          "Ω",
-          "△",
-          "φ",
-          "π",
-          "→",
-          "×",
-          "÷",
-          "±",
-          "≤",
-          "≥",
-          ...Array.from(extras).filter((c) => !/[가-힣A-Za-z0-9\s]/.test(c)),
-          "°",
-          "℃",
-          "μ",
-          "η",
-          "Δ",
-          "₁",
-          "₂",
-          "₃",
-          "₄",
-          "₅",
-          "₆",
-          "Φ",
-          "δ",
-          "ρ",
-          "ε",
-          "τ",
-          "ₙ",
-          "⇌",
-          "·",
-          "㎜",
-          ...Array.from("−⟶…—＝＞₀₇₈₉①②③④⑤⑥⑦⑧⑨⑩㉠㉡㉢㉣㉤㉥ⓐⓑⓒⓓⓔⓕⓖ"),
-        ]),
-      ];
-      for (const char of symbols) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = char;
-        button.onpointerdown = (e) => e.preventDefault();
-        button.onclick = () => {
-          if (active.dataset.composing) return;
-          const from = active.selectionStart ?? active.value.length,
-            to = active.selectionEnd ?? from;
-          active.focus({ preventScroll: true });
-          active.setRangeText(char, from, to, "end");
-          active.dispatchEvent(new Event("input", { bubbles: true }));
-        };
-        pad.append(button);
-      }
-      const host = main.querySelector(".fillText,.slots") || fields[0];
-      host.after(pad);
+
       fields.forEach((el, j) => {
-        el.addEventListener("focus", () => {
-          active = el;
-        });
-        if (!typing) return;
         const edit = (e) => {
           if (s.stage === 0) s.draft = el.value;
           else (s.parts ??= [])[j] = el.value;
@@ -347,19 +297,24 @@ const Typing = (() => {
           )
             return;
           e.preventDefault();
-          if (s.stage === 1 && fields[j + 1]) fields[j + 1].focus();
-          else if (complete()) step();
+          if (complete()) step();
+          else if (s.stage === 1) {
+            const remaining = fields
+              .slice(j + 1)
+              .concat(fields.slice(0, j + 1));
+            remaining
+              .find((input) => !input.classList.contains("hit"))
+              ?.focus();
+          }
         });
       });
-      if (typing) {
-        main
-          .querySelector(".buttons")
-          .insertAdjacentHTML(
-            "afterend",
-            '<button class="writeSkip change" onclick="writer.step(false,true)">이번 연습 건너뛰기</button>',
-          );
-        refresh();
-      }
+      main
+        .querySelector(".buttons")
+        .insertAdjacentHTML(
+          "afterend",
+          '<button class="writeSkip change" onclick="writer.step(false,true)">이번 연습 건너뛰기</button>',
+        );
+      refresh();
     }
     return { content, actions, step, bind, assist };
   }
