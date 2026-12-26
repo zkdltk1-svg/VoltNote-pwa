@@ -14,4 +14,4 @@
 
 ## 실행과 배포
 
-별도 빌드가 필요 없습니다. 로컬에서 `python3 -m http.server 3000`을 실행하고 http://localhost:3000/ 을 엽니다. GitHub Pages에서는 main 브랜치의 루트를 사용합니다. 앱 파일을 배포할 때는 sw.js의 캐시 버전을 올립니다.
+별도 빌드가 필요 없습니다. 로컬에서 `python3 -m http.server 3000`을 실행하고 http://localhost:3000/ 을 엽니다. GitHub Pages에서는 `gh-pages` 브랜치의 루트를 사용합니다. 앱 파일을 수정하면 `sw.js`와 `index.html`의 캐시 버전을 함께 올립니다. 검증한 변경 사항을 `main`에 커밋하고 `git push origin main main:gh-pages`로 배포합니다.
