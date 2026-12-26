@@ -29,3 +29,9 @@ test("polarity and negation", () => {
   assert.equal(grade(0, q, { draft: "극성이 같지 않다" }).score, 0);
   assert.equal(grade(0, q, { draft: "극성 불일치" }).score, 0);
 });
+test("delta connection: equivalent phrasing and reversed current ratio", () => {
+  const q = { ans: "sample" };
+  assert.equal(grade(1602, q, { draft: "상전류는 선전류의 1/√3" }).score, 100);
+  assert.equal(grade(1602, q, { draft: "상전류는 선전류의 √3배" }).score, 0);
+  assert.equal(grade(1601, q, { draft: "V결선 운전 불가능" }).score, 0);
+});

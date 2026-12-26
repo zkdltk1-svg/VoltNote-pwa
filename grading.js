@@ -417,6 +417,24 @@ const Grader = (() => {
       v = canonical(row.label);
     if (!x || !v) return 0;
     if (same(text, row.label, i, j)) return 3;
+    if (i === 6 || i === 901 || i === 902 || (i >= 1600 && i <= 1605)) {
+      const item = i >= 1600 ? i - 1600 : i === 902 ? j + 3 : j;
+      const t = x.replace(/루트3|sqrt\(3\)|√\(3\)/g, "√3");
+      const matches = [
+        /(?:제?3|삼)고조파/.test(t) &&
+          /순환/.test(t) &&
+          /왜곡(?:되지않|이?없|방지|을?억제)|정현파/.test(t) &&
+          !/순환하지않/.test(t),
+        /v결선|브이결선/.test(t) && !/불가능|못|없|않|불가/.test(t),
+        /상전류.*선전류.*(?:1\/√3|√3분의1)|상전류=선전류\/√3|선전류.*상전류.*√3배/.test(
+          t,
+        ) && !/부적합|아니|않/.test(t),
+        /중성점/.test(t) && /불가|없|못|곤란|어렵/.test(t) && /지락/.test(t),
+        /권수비|변압비/.test(t) && /순환전류/.test(t) && !/없|않/.test(t),
+        /임피던스/.test(t) && /불평형|불균형/.test(t) && !/아니|않/.test(t),
+      ];
+      if (matches[item]) return 2;
+    }
     if (row.slot != null) return 0;
     if (negative.test(x) && !negative.test(v)) return 0;
     if (i === 0) return 0;
