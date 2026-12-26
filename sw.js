@@ -1,5 +1,5 @@
 const prefix = "voltnote-pwa-";
-const cacheName = prefix + "v2";
+const cacheName = prefix + "v3";
 const assets = [
   "./",
   "./index.html",

@@ -569,6 +569,201 @@
         margin-left: -2%;
       }
     }
+    .tools,
+    .tools label,
+    .slots label,
+    .audio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tools {
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .tools label {
+      background: white;
+      flex: 1;
+      min-width: 180px;
+      border: 1px solid #dbe2ef;
+      border-radius: 13px;
+      padding: 0 15px;
+      color: #647394;
+    }
+    .tools input {
+      background: none;
+      min-width: 0;
+      padding: 12px 0;
+      border: none;
+      outline: none;
+      color: #182540;
+    }
+    .tools label:focus-within {
+      border-color: #275ae2;
+    }
+    .tools button,
+    .audio {
+      white-space: nowrap;
+    }
+    .tools button {
+      font-size: 14px;
+      padding: 11px 16px;
+    }
+    .upgrade,
+    .comparison {
+      margin: 16px 0;
+      background: #eef3ff;
+      color: #2346ac;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .upgrade p,
+    .comparison p {
+      margin: 5px 0 12px;
+      color: #455477;
+    }
+    .audio,
+    .recall,
+    .change {
+      color: #2859e7;
+      font-size: 14px;
+      gap: 5px;
+      padding: 9px;
+    }
+    .slots {
+      margin: 18px 0;
+      display: grid;
+      gap: 10px;
+    }
+    .slots label {
+      font-size: 18px;
+      font-weight: 600;
+      color: #4569b9;
+    }
+    .slots input {
+      min-width: 0;
+      padding: 10px 13px;
+      font-size: 16px;
+      font-weight: 400;
+      color: #182540;
+    }
+    .slots b {
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .slots .correct {
+      color: #07816a;
+    }
+    .slots .review {
+      color: #b6501b;
+    }
+    .solution,
+    .explain {
+      font-size: 18px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+    .solution > div {
+      padding: 10px 13px;
+      background: #f4f7fd;
+      border-radius: 10px;
+      margin: 6px 0;
+    }
+    .solution.mask > div {
+      cursor: pointer;
+    }
+    .solution.mask > div:not(.seen) {
+      font-size: 0;
+      user-select: none;
+    }
+    .solution.mask > div:not(.seen):before {
+      content: attr(data-no) "번 답안 펼치기";
+      color: #315ee6;
+      font-size: 16px;
+    }
+    .explain {
+      white-space: pre-line;
+      margin-top: 10px;
+      color: #465877;
+      font-size: 16px;
+    }
+    details {
+      margin: 14px 0;
+      border-top: 1px solid #e2e7f2;
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #34527d;
+    }
+    mark {
+      color: #076057;
+      background: #cdf5e8;
+      border-radius: 3px;
+    }
+    .tableWrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid #dce3f1;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    th,
+    td {
+      text-align: left;
+      min-width: 62px;
+      padding: 10px;
+      border: 1px solid #e1e7f0;
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: #eef3ff;
+      color: #284a99;
+    }
+    td:first-child {
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background: #f8fafd;
+    }
+    .question {
+      font-size: 21px;
+      line-height: 1.75;
+    }
+    .card .row .grow {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 630px) {
+      .tools button {
+        width: 100%;
+      }
+      .solution,
+      .question {
+        font-size: 17px;
+      }
+      .card .row .grow {
+        font-size: 14px;
+      }
+      .slots input {
+        flex: 1;
+      }
+      table {
+        font-size: 15px;
+      }
+      .tableWrap {
+        margin: 14px -6px;
+      }
+      td,
+      th {
+        padding: 7px;
+      }
+    }
   </style>
   <header>
     <div>
@@ -648,8 +843,15 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v2");
-          const paths = ["./", "./index.html", "./manifest.webmanifest", "./180.png", "./192.png", "./512.png"];
+          const cache = await caches.open("voltnote-pwa-v3");
+          const paths = [
+            "./",
+            "./index.html",
+            "./manifest.webmanifest",
+            "./180.png",
+            "./192.png",
+            "./512.png",
+          ];
           const missing = [];
           for (const path of paths) {
             if (!(await cache.match(path))) missing.push(path);
@@ -689,6 +891,11 @@
       });
     }
     function validate(data) {
+      const modern = !!data?.[0]?.ans;
+      const strings = (a) =>
+        Array.isArray(a) &&
+        a.length > 0 &&
+        a.every((t) => typeof t === "string" && t.trim());
       const counts = [
         41, 85, 35, 19, 37, 40, 26, 21, 19, 10, 20, 48, 18, 3, 5, 8,
       ];
@@ -707,11 +914,23 @@
             q.n !== n ||
             !Number.isInteger(q.p) ||
             typeof q.t !== "string" ||
-            (q.pic !== "" && !png(q.pic)) ||
-            (q.more !== undefined && !png(q.more)) ||
-            !Array.isArray(q.a) ||
-            !q.a.length ||
-            !q.a.every(png)
+            (modern
+              ? !strings([q.ans, q.t]) ||
+                (q.meta != null && typeof q.meta !== "string") ||
+                (q.explain != null && typeof q.explain !== "string") ||
+                (q.table != null &&
+                  (!Array.isArray(q.table) ||
+                    !q.table.length ||
+                    !q.table.every(strings))) ||
+                (q.fields != null && !strings(q.fields)) ||
+                q.pic != null ||
+                q.a != null ||
+                q.more != null
+              : (q.pic !== "" && !png(q.pic)) ||
+                (q.more !== undefined && !png(q.more)) ||
+                !Array.isArray(q.a) ||
+                !q.a.length ||
+                !q.a.every(png))
           )
             return false;
         }
@@ -734,9 +953,9 @@
         matchMedia("(display-mode: standalone)").matches ||
         navigator.standalone;
       root.innerHTML = `<div class="study"><div class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기</div><h1>볼트노트</h1><p>단답 401문제 · 감리 34문제</p></div></div>
- <section class="panel card"><h2>개인 문제집 불러오기</h2>
+ <section class="panel card"><h2>텍스트 문제집 불러오기</h2>
  ${standalone ? "" : '<p style="margin-top:18px"><b>아이패드에서 처음이라면</b><br>Safari 공유 메뉴에서 ‘홈 화면에 추가’를 누른 뒤 볼트노트 아이콘으로 다시 열어 주세요. Safari와 설치된 앱의 저장 공간은 분리될 수 있습니다.</p>'}
- <p style="margin:18px 0">파일 앱에 저장한 <b>VoltNote-435.json</b>을 선택하세요. 문제집은 서버로 전송되지 않고 이 기기에만 저장됩니다.</p>
+ <p style="margin:18px 0">파일 앱에 저장한 <b>VoltNote-Text-435.json</b>을 선택하세요. 문제집은 서버로 전송되지 않고 이 기기에만 저장됩니다.</p>
  <input hidden type="file" id="file" accept=".json,application/json"><button class="primary" id="load">문제집 선택</button><p id="msg" role="status" style="margin-top:16px"></p></section></div>`;
       const picker = document.querySelector("#file"),
         btn = document.querySelector("#load"),
@@ -750,7 +969,7 @@
         try {
           if (file.size > 40000000) throw Error();
           const data = JSON.parse(await file.text());
-          if (!validate(data)) throw Error();
+          if (!validate(data) || !data.every((q) => q.ans)) throw Error();
           try {
             await storage(data);
           } catch {
@@ -759,7 +978,8 @@
           }
           launch(data);
         } catch {
-          msg.textContent = "올바른 VoltNote-435.json 파일을 선택해 주세요.";
+          msg.textContent =
+            "올바른 VoltNote-Text-435.json 파일을 선택해 주세요.";
         } finally {
           btn.disabled = false;
           picker.value = "";
@@ -865,6 +1085,7 @@
           pad(bank[i].n) +
           "번";
       function show(html, m = 0) {
+        window.speechSynthesis?.cancel();
         mode = m;
         save();
         nav.innerHTML = ["학습 홈", "오답노트", "북마크"]
@@ -897,7 +1118,7 @@
           c = bank[next].c;
         show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : "단답·감리 기출로 실기 준비하기"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
 <section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
-<div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div>`);
+${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
       }
       function chapter(c) {
         tab = +(c >= 12);
@@ -988,14 +1209,233 @@
       }
       const photo = (src, title) =>
         `<img class="paper" alt="${title}" src="data:image/png;base64,${src}" onclick="zoom(this)">`;
+      const rich = bank.every((q) => !!q.ans);
+      const norm = (t) =>
+        t
+          .normalize("NFC")
+          .toLowerCase()
+          .replace(/[\s\[\]]/g, "")
+          .replace(/[.。]$/, "");
+      const findIndex = bank.map((q, i) =>
+        norm(
+          [
+            label(i),
+            q.t,
+            q.ans,
+            q.table?.flat().join(" "),
+            q.meta,
+            q.explain,
+          ].join(" "),
+        ),
+      );
+      let hits = [];
+      function lookup(value) {
+        const words = value.trim().split(/\s+/).map(norm);
+        hits = ids.filter((i) => words.every((w) => findIndex[i].includes(w)));
+        document.querySelector("#found").innerHTML = value.trim()
+          ? '<div class="row section"><b>검색 결과 ' +
+            hits.length +
+            "문제</b>" +
+            (hits.length
+              ? '<button class="soft" onclick="start(shuffle(hits).slice(0,10),\'검색 복습\',true)">바로 테스트</button>'
+              : "") +
+            "</div>" +
+            rows(hits)
+          : "";
+        document.querySelector("#units").hidden = !!value.trim();
+      }
+      function updateBank() {
+        const f = document.createElement("input");
+        f.type = "file";
+        f.accept = ".json,application/json";
+        f.onchange = async () => {
+          if (!f.files.length) return;
+          try {
+            if (f.files[0].size > 40000000) throw Error();
+            const next = JSON.parse(await f.files[0].text());
+            if (!validate(next) || !next.every((q) => q.ans)) throw Error();
+            await storage(next);
+            location.reload();
+          } catch {
+            alert(
+              "VoltNote-Text-435.json 파일과 기기의 저장 공간을 확인하세요. 기존 문제집은 그대로 유지됩니다.",
+            );
+          }
+        };
+        f.click();
+      }
+      function toolbar() {
+        return `<div class="tools"><label><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" placeholder="${rich ? "문제 · 정답 · 해설 검색" : "문제 검색"}" aria-label="문제 검색" oninput="lookup(this.value)"></label><button class="soft" onclick="start(shuffle(chap.flat().filter(i=>tab?i>=401:i<401)).slice(0,10),'랜덤 테스트',true)">${tab ? "감리" : "단답"} 랜덤 테스트</button></div>
+ ${rich ? "" : '<div class="upgrade"><b>새 문제집을 불러오세요</b><p>텍스트 답안과 해설, 빈칸 연습을 이용할 수 있습니다. 기존 진도와 북마크는 유지됩니다.</p><button class="primary" onclick="updateBank()">텍스트 문제집 불러오기</button></div>'}<div id="found"></div>`;
+      }
+      function readAloud(i, answer = false) {
+        if (!window.speechSynthesis) return;
+        if (speechSynthesis.speaking) {
+          speechSynthesis.cancel();
+          return;
+        }
+        const voice = new SpeechSynthesisUtterance(
+          bank[i][answer ? "ans" : "t"],
+        );
+        voice.lang = "ko-KR";
+        voice.rate = 0.92;
+        const local = speechSynthesis
+          .getVoices()
+          .find((v) => v.lang.startsWith("ko") && v.localService);
+        if (!local) {
+          alert(
+            "기기에 한국어 음성이 준비되지 않았습니다. 기기 설정에서 한국어 음성을 내려받은 후 다시 시도하세요.",
+          );
+          return;
+        }
+        voice.voice = local;
+        speechSynthesis.speak(voice);
+      }
+      window.speechSynthesis?.getVoices();
+      function audioButton(i, a = false) {
+        return window.speechSynthesis
+          ? `<button class="audio" onclick="readAloud(${i},${a})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg> 듣기</button>`
+          : "";
+      }
+      function editField(j, v) {
+        const s = db.s;
+        s.parts ??= [];
+        s.parts[j] = v;
+        save();
+      }
+      function matches(a, b) {
+        const guess = norm(a);
+        return (
+          guess !== "" &&
+          b
+            .split(/ 또는 /)
+            .some(
+              (x) =>
+                norm(x) === guess ||
+                norm(x.replace(/\([a-zA-Z ]+\)$/, "")) === guess,
+            )
+        );
+      }
+      function inputs(s, q) {
+        if (!s.quiz) return "";
+        if (q.fields && !s.draft) {
+          return (
+            '<div class="slots">' +
+            q.fields
+              .map((field, j) => {
+                const value = s.parts?.[j] || "",
+                  ok = matches(value, field);
+                return `<label class="${s.open ? (ok ? "correct" : "review") : ""}"><span>${String.fromCodePoint(9312 + j)}</span><input type="text" aria-label="답안 ${j + 1}" placeholder="답을 입력하세요" autocomplete="off" autocorrect="off" oninput="editField(${j},this.value)" value="${esc(value).replaceAll('"', "&quot;")}" ${s.open ? "readonly" : ""}>${s.open ? `<b>${ok ? "일치" : "대조"}</b>` : ""}</label>`;
+              })
+              .join("") +
+            "</div>"
+          );
+        }
+        return `<textarea aria-label="내 답안" placeholder="답을 입력하거나 종이에 풀고 정답을 확인하세요." oninput="db.s.draft=this.value;save()" ${s.open ? "readonly" : ""}>${esc(s.draft)}</textarea>`;
+      }
+      function reveal(i) {
+        const q = bank[i],
+          s = db.s;
+        let notice = "",
+          body = "";
+        if (q.ans) {
+          if (s.quiz && q.fields && !s.draft) {
+            const n = q.fields.filter((f, j) =>
+              matches(s.parts?.[j] || "", f),
+            ).length;
+            notice = `<div class="comparison"><b>${q.fields.length}개 중 ${n}개 일치</b><p>입력한 순서로 비교했습니다. 동의어와 단위는 직접 확인하세요.</p></div>`;
+          } else if (s.quiz && s.draft.trim()) {
+            notice =
+              '<div class="comparison">' +
+              (norm(q.ans) === norm(s.draft)
+                ? "모범 답안과 일치합니다."
+                : "내 답과 겹치는 표현을 표시했습니다. 의미와 필수 조건을 확인하세요.") +
+              "</div>";
+          }
+          const guess = norm(s.draft);
+          const render = (line) =>
+            line
+              .split(/([가-힣A-Za-z0-9₀-₉.]+)/)
+              .map((w) =>
+                guess && norm(w).length >= 2 && guess.includes(norm(w))
+                  ? "<mark>" + esc(w) + "</mark>"
+                  : esc(w),
+              )
+              .join("");
+          body = `<div class="row"><b class="blue">모범 답안</b>${audioButton(i, true)}</div><div class="solution">${q.ans
+            .split("\n")
+            .map((line) => "<div>" + render(line) + "</div>")
+            .join("")}</div>`;
+          if (!s.quiz)
+            body +=
+              '<button class="recall" onclick="maskLines(this)">한 줄씩 가리기</button>';
+          if (q.explain)
+            body += `<details><summary>근거 조문과 해설</summary><div class="explain">${esc(q.explain)}</div></details>`;
+        }
+        const original = q.ans
+          ? ""
+          : q.a.map((a) => photo(a, "원문 정답")).join("");
+        return `<div class="answer">${notice}${body}${original}<p>${s.quiz ? "최종 채점은 아래 버튼으로 직접 선택하세요." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
+      }
+      function maskLines(el) {
+        const wrap = el.previousElementSibling;
+        const hidden = wrap.classList.toggle("mask");
+        el.textContent = hidden ? "모두 펼치기" : "한 줄씩 가리기";
+        [...wrap.children].forEach((line, i) => {
+          line.classList.remove("seen");
+          if (hidden) {
+            line.tabIndex = 0;
+            line.setAttribute("role", "button");
+            line.dataset.no = i + 1;
+            line.onclick = () => line.classList.toggle("seen");
+            line.onkeydown = (e) => {
+              if (["Enter", " "].includes(e.key)) {
+                e.preventDefault();
+                line.click();
+              }
+            };
+          } else {
+            line.removeAttribute("role");
+            line.removeAttribute("tabindex");
+            line.onclick = line.onkeydown = null;
+          }
+        });
+      }
       function study() {
-        let s = db.s,
+        const s = db.s,
           i = s.list[s.pos],
           q = bank[i],
           last = s.pos + 1 === s.list.length;
-        show(`<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue">${label(i)}</b>${mark(i)}</div>${q.pic ? photo(q.pic, "기출 문제") + (q.more ? photo(q.more, "계속") : "") : '<h2 class="question">' + esc(q.t) + "</h2>"}<small>원문 ${q.p}쪽 · ${q.pic ? "이미지를 누르면 확대됩니다" : s.quiz ? "주관식" : "답을 떠올린 후 확인하세요"}</small>
-${s.quiz ? `<textarea aria-label="내 답안" placeholder="답을 입력하세요. 종이에 풀었다면 바로 정답을 확인하세요." oninput="db.s.draft=this.value;save()" ${s.open ? "readonly" : ""}>${esc(s.draft)}</textarea>` : ""}
-${s.open ? `<div class="answer"><b class="blue">원문 정답${q.c >= 12 ? " 및 해설" : ""}</b>${q.a.map((a) => photo(a, "원문 정답")).join("")}<p>${s.quiz ? "내 답과 원문을 비교해 직접 채점하세요." : "이미지를 누르면 확대됩니다."}</p></div>` : ""}</section><div class="buttons">${!s.open ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">정답 확인</button>` : s.quiz ? '<button class="bad" onclick="advance(false)">틀렸어요</button><button class="primary" onclick="advance(true)">맞았어요</button>' : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`}</div></div>`);
+        const text = `<h2 class="question">${esc(q.t)}</h2>`;
+        const art = q.pic
+          ? photo(q.pic, "기출 문제") + (q.more ? photo(q.more, "계속") : "")
+          : "";
+        const table = q.table
+          ? '<div class="tableWrap"><table><thead><tr>' +
+            q.table[0]
+              .map((t) => '<th scope="col">' + esc(t) + "</th>")
+              .join("") +
+            "</tr></thead><tbody>" +
+            q.table
+              .slice(1)
+              .map(
+                (row) =>
+                  "<tr>" +
+                  row.map((t) => "<td>" + esc(t) + "</td>").join("") +
+                  "</tr>",
+              )
+              .join("") +
+            "</tbody></table></div>"
+          : "";
+        const prompt = !q.ans ? art || text : text + table;
+        const actions = !s.open
+          ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">정답 확인</button>`
+          : s.quiz
+            ? '<button class="bad" onclick="advance(false)">틀렸어요</button><button class="primary" onclick="advance(true)">맞았어요</button>'
+            : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
+        show(
+          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small>${prompt}${inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
+        );
       }
       function advance(ok) {
         let s = db.s,
@@ -1006,6 +1446,7 @@ ${s.open ? `<div class="answer"><b class="blue">원문 정답${q.c >= 12 ? " 및
         }
         s.open = false;
         s.draft = "";
+        s.parts = [];
         if (++s.pos < s.list.length) return study();
         if (!s.quiz) return start(shuffle(s.list), s.title, true, true);
         db.s = null;
@@ -1016,6 +1457,11 @@ ${s.open ? `<div class="answer"><b class="blue">원문 정답${q.c >= 12 ? " 및
         );
       }
       Object.assign(window, {
+        lookup,
+        updateBank,
+        readAloud,
+        editField,
+        maskLines,
         icon,
         save,
         show,
