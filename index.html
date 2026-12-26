@@ -865,6 +865,56 @@
         width: 100%;
       }
     }
+    .rubric {
+      display: grid;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .rubric button {
+      display: flex;
+      text-align: left;
+      align-items: baseline;
+      gap: 10px;
+      background: white;
+      border: 1px solid #dae3f8;
+      color: #203151;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .rubric b {
+      flex: none;
+      color: #a44321;
+      font-size: 13px;
+    }
+    .rubric button[aria-pressed="true"] b {
+      color: #087556;
+    }
+    .rubric button:disabled {
+      opacity: 0.78;
+    }
+    .rubric small {
+      display: block;
+      font-weight: 500;
+    }
+    .comparison strong {
+      font-size: 25px;
+    }
+    .comparison .primary {
+      width: 100%;
+    }
+    .comparison p {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .demo {
+      margin: 12px 0;
+      color: #254cbb;
+      font-weight: 700;
+      font-size: 14px;
+    }
   </style>
   <header>
     <div>
@@ -936,6 +986,7 @@
         d="M100 80q5-9 17-8 11-20 27 0 11-3 18 8ZM293 141q7-9 15-8 12-21 28 0 11-2 16 8Z"
       /></svg
   ></template>
+  <script src="./grading.js"></script>
   <script>
     const root = document.querySelector("main");
     const cacheStatus = document.querySelector("#offline");
@@ -944,10 +995,11 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v4");
+          const cache = await caches.open("voltnote-pwa-v5");
           const paths = [
             "./",
             "./index.html",
+            "./grading.js",
             "./manifest.webmanifest",
             "./180.png",
             "./192.png",
@@ -1243,7 +1295,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           l
             .map(
               (i) =>
-                `<div class="item"><button class="grow" onclick="start([${i}],'개별 학습')"><small>${label(i)} · ${bank[i].p}쪽 · ${db.grade[i] === true ? "정답" : db.grade[i] === false ? "오답" : "미응시"}</small>${esc(bank[i].cue || bank[i].t)}</button>${children[i]?.length ? `<button class="mini" onclick="start(children[${i}],'항목 연습')">항목 ${children[i].length}개</button>` : ""}${mark(i)}</div>`,
+                `<div class="item"><button class="grow" onclick="start([${i}],'개별 학습')"><small>${label(i)} · ${bank[i].p}쪽 · ${db.grade[i] === true ? "정답" : db.grade[i] === false ? "오답" : "미응시"}${db.scores?.[i] != null ? " · " + db.scores[i] + "점" : ""}</small>${esc(bank[i].cue || bank[i].t)}</button>${children[i]?.length ? `<button class="mini" onclick="start(children[${i}],'항목 연습')">항목 ${children[i].length}개</button>` : ""}${mark(i)}</div>`,
             )
             .join("") +
           "</section>"
@@ -1567,7 +1619,23 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           topicById[key] = topicById[i];
         });
       }
-      if (rich) ids.forEach(splitQuestion);
+      if (rich) {
+        ids.forEach(splitQuestion);
+        const source = bank[0];
+        bank[900] = {
+          ...source,
+          parent: 0,
+          part: "조건",
+          cue: "한 줄에 조건 하나씩 입력하세요.",
+          t: source.t.split("쓰고")[0] + "쓰시오.",
+          ans: source.ans
+            .split("\n")
+            .map((line) => line.split("→")[0].trim())
+            .join("\n"),
+        };
+        exercises.push(900);
+        topicById[900] = topicById[0];
+      }
       function byTopic(c) {
         return topics
           .map(([name, l], k) =>
@@ -1665,7 +1733,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
       }
       function toolbar() {
         return `<div class="tools"><label><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" placeholder="${rich ? "문제 · 정답 · 해설 검색" : "문제 검색"}" aria-label="문제 검색" oninput="lookup(this.value)"></label><button class="soft" onclick="start(shuffle(chap.flat().filter(i=>tab?i>=401:i<401)).slice(0,10),'랜덤 테스트',true)">${tab ? "감리" : "단답"} 랜덤 테스트</button></div>
- ${rich ? "" : '<div class="upgrade"><b>새 문제집을 불러오세요</b><p>텍스트 답안과 해설, 빈칸 연습을 이용할 수 있습니다. 기존 진도와 북마크는 유지됩니다.</p><button class="primary" onclick="updateBank()">텍스트 문제집 불러오기</button></div>'}<div id="found"></div>`;
+ ${rich ? "" : '<div class="upgrade"><b>새 문제집을 불러오세요</b><p>텍스트 답안과 해설, 빈칸 연습을 이용할 수 있습니다. 기존 진도와 북마크는 유지됩니다.</p><button class="primary" onclick="updateBank()">텍스트 문제집 불러오기</button></div>'}${rich && !tab ? `<button class="demo" onclick="start([900],'조건 연습',true)">주관식 채점 체험 · 변압기 병렬운전 조건 4가지 →</button>` : ""}<div id="found"></div>`;
       }
       function readAloud(i, answer = false) {
         if (!window.speechSynthesis) return;
@@ -1703,35 +1771,90 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         s.parts[j] = v;
         save();
       }
-      function matches(a, b) {
-        const guess = norm(a);
-        return (
-          guess !== "" &&
-          b
-            .split(/ 또는 /)
-            .some(
-              (x) =>
-                norm(x) === guess ||
-                norm(x.replace(/\([a-zA-Z ]+\)$/, "")) === guess,
-            )
-        );
+      function result() {
+        const s = db.s,
+          i = s.list[s.pos];
+        return Grader.grade(i, bank[i], s);
+      }
+      function report() {
+        const s = db.s,
+          r = result();
+        return `<section class="comparison" aria-live="polite">
+        <div class="row"><strong>학습용 ${r.score}점</strong><b>${r.total}개 중 ${r.earned}개 인정</b></div>
+        ${bar(r.earned, r.total)}
+        <p>항목을 눌러 판정을 바꿀 수 있어요. 서술의 의미와 계산 과정은 직접 확인하세요.${r.groups.some((g) => g.need < g.indices.length) ? " 필요한 개수를 채우면 나머지는 선택 항목입니다." : ""}</p>
+        ${r.earned < r.total ? `<button class="primary" onclick="retryMissed()">부족한 ${r.total - r.earned}개만 다시 쓰기</button>` : ""}
+        <div class="rubric">${r.rows
+          .map((row, j) => {
+            const title = row.kind
+              ? row.pair +
+                1 +
+                "번 " +
+                (row.kind === "effect" ? "불일치 현상" : "조건")
+              : row.group;
+            const state = row.locked
+              ? "유지"
+              : row.ok
+                ? "✓ 인정"
+                : row.optional
+                  ? "선택"
+                  : row.level === 1
+                    ? "유사 표현"
+                    : "미인정";
+            return `<button aria-pressed="${row.ok}" ${row.locked ? "disabled" : ""} onclick="adjustGrade(${j})"><b>${state}</b><span>${title ? "<small>" + esc(title) + "</small>" : ""}${esc(row.label)}</span></button>`;
+          })
+          .join(
+            "",
+          )}</div><p>기기에서 표현과 키워드를 비교한 연습 점수입니다. 실제 시험의 배점과 다를 수 있어요.</p></section>`;
+      }
+      function adjustGrade(j) {
+        const s = db.s,
+          r = result();
+        (s.adjust ??= {})[j] = !r.rows[j].ok;
+        save();
+        document.querySelector(".comparison").outerHTML = report();
+        document
+          .querySelectorAll(".rubric button")
+          [j].focus({ preventScroll: true });
+      }
+      function retryMissed() {
+        const s = db.s,
+          r = result();
+        s.retain = {};
+        r.rows.forEach((row, j) => {
+          if (row.ok) s.retain[j] = true;
+        });
+        s.adjust = {};
+        s.open = false;
+        s.draft = "";
+        s.parts = [];
+        study();
+        document.querySelector(".slots input,textarea")?.focus();
       }
       function inputs(s, q) {
         if (!s.quiz) return "";
+        const hint =
+          s.retain && !s.open
+            ? `<p class="blue">${result().earned}개 유지 · 부족한 ${result().total - result().earned}개만 작성하세요.</p>`
+            : "";
         if (q.fields && !s.draft) {
           return (
+            hint +
             '<div class="slots">' +
             q.fields
               .map((field, j) => {
-                const value = s.parts?.[j] || "",
-                  ok = matches(value, field);
-                return `<label class="${s.open ? (ok ? "correct" : "review") : ""}"><span>${String.fromCodePoint(9312 + j)}</span><input type="text" aria-label="답안 ${j + 1}" placeholder="답을 입력하세요" autocomplete="off" autocorrect="off" oninput="editField(${j},this.value)" value="${esc(value).replaceAll('"', "&quot;")}" ${s.open ? "readonly" : ""}>${s.open ? `<b>${ok ? "일치" : "대조"}</b>` : ""}</label>`;
+                if (s.retain?.[j]) return "";
+                const value = s.parts?.[j] || "";
+                return `<label><span>${String.fromCodePoint(9312 + j)}</span><input type="text" aria-label="답안 ${j + 1}" placeholder="답을 입력하세요" autocomplete="off" autocorrect="off" oninput="editField(${j},this.value)" value="${esc(value).replaceAll('"', "&quot;")}" ${s.open ? "readonly" : ""}></label>`;
               })
               .join("") +
             "</div>"
           );
         }
-        return `<textarea aria-label="내 답안" placeholder="답을 입력하거나 종이에 풀고 정답을 확인하세요." oninput="db.s.draft=this.value;save()" ${s.open ? "readonly" : ""}>${esc(s.draft)}</textarea>`;
+        return (
+          hint +
+          `<textarea aria-label="내 답안" placeholder="${s.list[s.pos] === 0 ? "한 줄에 조건과 해당 현상을 함께 쓰세요. 재도전할 때도 현상 앞에 조건을 적어 주세요." : "한 줄에 한 항목씩 입력하세요."}" oninput="db.s.draft=this.value;save()" ${s.open ? "readonly" : ""}>${esc(s.draft)}</textarea>`
+        );
       }
       function reveal(i) {
         const q = bank[i],
@@ -1739,19 +1862,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         let notice = "",
           body = "";
         if (q.ans) {
-          if (s.quiz && q.fields && !s.draft) {
-            const n = q.fields.filter((f, j) =>
-              matches(s.parts?.[j] || "", f),
-            ).length;
-            notice = `<div class="comparison"><b>${q.fields.length}개 중 ${n}개 일치</b><p>입력한 순서로 비교했습니다. 동의어와 단위는 직접 확인하세요.</p></div>`;
-          } else if (s.quiz && s.draft.trim()) {
-            notice =
-              '<div class="comparison">' +
-              (norm(q.ans) === norm(s.draft)
-                ? "모범 답안과 일치합니다."
-                : "내 답과 겹치는 표현을 표시했습니다. 의미와 필수 조건을 확인하세요.") +
-              "</div>";
-          }
+          if (s.quiz) notice = report();
           const guess = norm(s.draft);
           const render = (line) =>
             line
@@ -1775,7 +1886,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         const original = q.ans
           ? ""
           : q.a.map((a) => photo(a, "원문 정답")).join("");
-        return `<div class="answer">${notice}${body}${originOf(i)}${original}<p>${s.quiz ? "최종 채점은 아래 버튼으로 직접 선택하세요." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
+        return `<div class="answer">${notice}${body}${originOf(i)}${original}<p>${s.quiz ? "정답으로 저장하면 오답노트에서 제외됩니다." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
       }
       function maskLines(el) {
         const wrap = el.previousElementSibling;
@@ -1838,9 +1949,9 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           : "";
         const prompt = !q.ans ? art || text : text + subPrompt(q) + table;
         const actions = !s.open
-          ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">정답 확인</button>`
+          ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
           : s.quiz
-            ? '<button class="bad" onclick="advance(false)">틀렸어요</button><button class="primary" onclick="advance(true)">맞았어요</button>'
+            ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
             : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
         show(
           `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
@@ -1850,9 +1961,12 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         let s = db.s,
           i = s.list[s.pos];
         if (s.quiz) {
+          if (bank[i].ans) (db.scores ??= {})[i] = result().score;
           db.grade[i] = ok;
           if (!ok) s.miss.push(i);
         }
+        delete s.retain;
+        delete s.adjust;
         s.open = false;
         s.draft = "";
         s.parts = [];
@@ -1872,6 +1986,8 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         );
       }
       Object.assign(window, {
+        adjustGrade,
+        retryMissed,
         topic,
         setCount,
         pick,
