@@ -915,6 +915,95 @@
       font-weight: 700;
       font-size: 14px;
     }
+    .spaced {
+      margin: 16px 0;
+      padding: 18px 22px;
+    }
+    .spaced p {
+      font-size: 14px;
+      margin: 5px 0 0;
+      color: #536484;
+    }
+    .spaced .soft,
+    #hintButton {
+      white-space: nowrap;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+    #lesson {
+      overflow-wrap: anywhere;
+      line-height: 1.65;
+    }
+    .parts {
+      margin: 14px 0 20px;
+      white-space: pre-wrap;
+      font-size: 17px;
+    }
+    .parts > div {
+      padding: 8px 0;
+      border-bottom: 1px solid #edf1f8;
+    }
+    .parts mark {
+      background: #dceaff;
+      color: #123ea9;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+    .guide {
+      border-radius: 16px;
+      background: #f0f5ff;
+      color: #153eaa;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    #lesson .guide p {
+      font-size: 16px;
+      color: #283957;
+      margin: 3px 0 15px;
+    }
+    #lesson .guide p:last-child {
+      margin-bottom: 0;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 76px;
+      min-height: 40px;
+      color: #2455cc;
+      background: #e6efff;
+      border: 1px dashed #97b3f0;
+      border-radius: 8px;
+      vertical-align: middle;
+      font-weight: 700;
+      max-width: 100%;
+      padding: 4px 10px;
+      margin: 2px;
+      overflow-wrap: anywhere;
+    }
+    .blank[aria-pressed="true"] {
+      color: #066144;
+      background: #ddf6ed;
+      border-color: #92d4bc;
+    }
+    .mind {
+      display: flex;
+      gap: 14px;
+      border-bottom: 1px solid #d8e1f3;
+      min-height: 50px;
+      padding: 12px 0;
+      font-weight: 700;
+      color: #224bc3;
+    }
+    .mind span {
+      color: #7c89a7;
+      font-size: 14px;
+    }
+    #lesson details details {
+      padding: 12px;
+    }
+    #lesson small {
+      display: block;
+      margin-top: 14px;
+    }
   </style>
   <header>
     <div>
@@ -986,6 +1075,7 @@
         d="M100 80q5-9 17-8 11-20 27 0 11-3 18 8ZM293 141q7-9 15-8 12-21 28 0 11-2 16 8Z"
       /></svg
   ></template>
+  <script src="./learning.js"></script>
   <script src="./grading.js"></script>
   <script>
     const root = document.querySelector("main");
@@ -995,11 +1085,12 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v5");
+          const cache = await caches.open("voltnote-pwa-v6");
           const paths = [
             "./",
             "./index.html",
             "./grading.js",
+            "./learning.js",
             "./manifest.webmanifest",
             "./180.png",
             "./192.png",
@@ -1069,6 +1160,10 @@
             typeof q.t !== "string" ||
             (modern
               ? !strings([q.ans, q.t]) ||
+                (q.focus != null && !strings(q.focus)) ||
+                [q.memo, q.principle, q.caution].some(
+                  (v) => v != null && typeof v !== "string",
+                ) ||
                 (q.meta != null && typeof q.meta !== "string") ||
                 (q.explain != null && typeof q.explain !== "string") ||
                 (q.table != null &&
@@ -1108,7 +1203,7 @@
       root.innerHTML = `<div class="study"><div class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기</div><h1>볼트노트</h1><p>단답 401문제 · 감리 34문제</p></div></div>
  <section class="panel card"><h2>텍스트 문제집 불러오기</h2>
  ${standalone ? "" : '<p style="margin-top:18px"><b>아이패드에서 처음이라면</b><br>Safari 공유 메뉴에서 ‘홈 화면에 추가’를 누른 뒤 볼트노트 아이콘으로 다시 열어 주세요. Safari와 설치된 앱의 저장 공간은 분리될 수 있습니다.</p>'}
- <p style="margin:18px 0">파일 앱에 저장한 <b>VoltNote-Text-435.json</b>을 선택하세요. 문제집은 서버로 전송되지 않고 이 기기에만 저장됩니다.</p>
+ <p style="margin:18px 0">파일 앱에 저장한 <b>VoltNote-Study-435.json</b>을 선택하세요. 문제집은 서버로 전송되지 않고 이 기기에만 저장됩니다.</p>
  <input hidden type="file" id="file" accept=".json,application/json"><button class="primary" id="load">문제집 선택</button><p id="msg" role="status" style="margin-top:16px"></p></section></div>`;
       const picker = document.querySelector("#file"),
         btn = document.querySelector("#load"),
@@ -1132,7 +1227,7 @@
           launch(data);
         } catch {
           msg.textContent =
-            "올바른 VoltNote-Text-435.json 파일을 선택해 주세요.";
+            "올바른 VoltNote-Study-435.json 파일을 선택해 주세요.";
         } finally {
           btn.disabled = false;
           picker.value = "";
@@ -1271,9 +1366,9 @@
           n = done(ids),
           next = ids.find((i) => db.grade[i] !== true) ?? 0,
           c = bank[next].c;
-        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
+        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : rich ? "오늘의 5문제" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : rich ? "이해 → 빈칸 → 회상 → 테스트" : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
 <section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
-${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
+${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
       }
       function chapter(c, sets = false) {
         tab = +(c >= 12);
@@ -1321,8 +1416,13 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         }
       }
       function daily() {
-        let l = ids.filter((i) => db.grade[i] === undefined).concat(wrong());
-        start((l.length ? l : shuffle(ids)).slice(0, 10), "오늘의 학습");
+        let l = ids
+          .filter((i) => db.grade[i] === undefined)
+          .concat(wrong().filter((i) => i < 435));
+        start(
+          (l.length ? l : shuffle(ids)).slice(0, rich ? 5 : 10),
+          "오늘의 학습",
+        );
       }
       function shuffle(a) {
         a = [...a];
@@ -1343,6 +1443,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           return;
         db.s = {
           list: l,
+          stage: rich && !quiz && l.every((i) => i < 435) ? 0 : null,
           title,
           quiz,
           pos: 0,
@@ -1352,7 +1453,12 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         };
         study();
       }
-      const phase = (s) => (s.quiz ? "주관식 테스트" : "문제 학습");
+      const phase = (s) =>
+        s.quiz
+          ? "주관식 테스트"
+          : s.stage != null
+            ? s.stage + 1 + " · " + stageNames[s.stage]
+            : "문제 학습";
       function zoom(el) {
         dlg.innerHTML =
           '<div class="row"><b>원문 확대</b><button class="soft">닫기</button></div><img src="' +
@@ -1725,7 +1831,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
             location.reload();
           } catch {
             alert(
-              "VoltNote-Text-435.json 파일과 기기의 저장 공간을 확인하세요. 기존 문제집은 그대로 유지됩니다.",
+              "VoltNote-Study-435.json 파일과 기기의 저장 공간을 확인하세요. 기존 문제집은 그대로 유지됩니다.",
             );
           }
         };
@@ -1912,6 +2018,133 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           }
         });
       }
+      const stageNames = [
+        "이해하기",
+        "핵심어 가리기",
+        "답안 떠올리기",
+        "주관식 테스트",
+      ];
+      const due = () =>
+        ids
+          .filter(
+            (i) =>
+              db.review?.[i]?.due != null && db.review[i].due <= Learning.day(),
+          )
+          .sort((a, b) => db.review[a].due - db.review[b].due);
+      function reviewPanel() {
+        if (!rich) return "";
+        const pending = due(),
+          upcoming = Object.values(db.review || {})
+            .map((x) => x.due)
+            .filter((d) => d > Learning.day());
+        const next = upcoming.length
+          ? Math.min(...upcoming) - Learning.day()
+          : 0;
+        return `<section class="panel spaced"><div class="row"><div class="grow"><b>오늘의 복습 · ${pending.length}문제</b><p>${pending.length ? "기억을 확인할 시간이에요." : next ? "다음 복습은 " + (next === 1 ? "내일" : next + "일 후") + "이에요." : "테스트 후 1일·3일·7일째에 다시 풀어요."}</p></div>${pending.length ? `<button class="soft" onclick="start([${pending.slice(0, 5)}],'간격 복습',true)">${Math.min(5, pending.length)}문제 복습</button>` : ""}</div>
+       ${!bank[0].memo ? '<button class="change" onclick="updateBank()">원리·암기법이 담긴 Study 문제집 불러오기 →</button>' : ""}</section>`;
+      }
+      function lessonStep(back = false) {
+        const s = db.s;
+        if (back) {
+          if (s.pos > 0) s.pos--;
+          else if (s.stage > 0) {
+            s.stage--;
+            s.pos = s.list.length - 1;
+          }
+        } else if (++s.pos === s.list.length) {
+          s.pos = 0;
+          if (++s.stage === 3)
+            return start(shuffle(s.list), s.title, true, true);
+        }
+        delete s.hint;
+        delete s.seen;
+        study();
+      }
+      function uncover(button, j) {
+        const s = db.s;
+        const key = Learning.chunks(
+          bank[s.list[s.pos]].ans,
+          bank[s.list[s.pos]].memo,
+          bank[s.list[s.pos]].focus,
+        )
+          .flat()
+          .find((x) => x.id === j);
+        const visible = ((s.seen ??= {})[j] = !s.seen[j]);
+        button.textContent = visible ? key.text : "•••";
+        button.setAttribute("aria-pressed", visible);
+        button.setAttribute(
+          "aria-label",
+          visible ? key.text + " 가리기" : j + 1 + "번째 핵심어 보기",
+        );
+        save();
+      }
+      function hintNext() {
+        const s = db.s;
+        s.hint = ((s.hint || 0) + 1) % 4;
+        save();
+        document.querySelector("#lesson").outerHTML = lesson(s.list[s.pos]);
+        document.querySelector("#hintButton")?.focus({ preventScroll: true });
+      }
+      function lesson(i) {
+        const s = db.s,
+          q = bank[i],
+          k = topicById[i],
+          hint = s.hint || 0;
+        const lines = Learning.chunks(q.ans, q.memo, q.focus);
+        const keywords = lines
+          .flat()
+          .filter((x) => x.id != null)
+          .map((x) => x.text);
+        const render = (mask) =>
+          lines
+            .map(
+              (line) =>
+                "<div>" +
+                line
+                  .map(({ text, id }) => {
+                    if (id == null) return esc(text);
+                    if (!mask) return "<mark>" + esc(text) + "</mark>";
+                    const seen = !!s.seen?.[id];
+                    return `<button class="blank" aria-label="${seen ? esc(text).replaceAll('"', "&quot;") + " 가리기" : id + 1 + "번째 핵심어 보기"}" aria-pressed="${seen}" onclick="uncover(this,${id})">${seen ? esc(text) : "•••"}</button>`;
+                  })
+                  .join("") +
+                "</div>",
+            )
+            .join("");
+        const keyList = [...new Set(keywords)].join(" · ");
+        const full = `<div class="row"><b class="blue">모범 답안</b>${audioButton(i, true)}</div><div class="parts">${render(false)}</div>`;
+        let body = "";
+        if (s.stage === 0) {
+          const related = topics[k][1].filter((j) => j !== i).slice(0, 3);
+          body =
+            full +
+            `<section class="guide">
+         ${q.principle ? "<b>원리 이해 · " + topics[k][0] + "</b><p>" + esc(q.principle) + "</p>" : ""}
+         <b>암기 단서</b><p>${esc(q.memo || keywords.slice(0, 6).join(" → "))}</p>
+         <b>채점 핵심어 · 학습용</b><p>${esc(keyList)}</p>
+         <b>헷갈리기 쉬운 점</b><p>${esc(q.caution || (q.fields ? "빈칸 번호와 단위를 맞춰 적으세요." : "요구한 항목 수와 조건을 확인하세요."))}</p></section>
+         ${q.explain ? '<details><summary>근거 조문과 해설</summary><div class="explain">' + esc(q.explain) + "</div></details>" : ""}
+         <details><summary>관련 기출 살펴보기</summary>${related.map((j) => `<details><summary>${label(j)} · ${esc(bank[j].t)}</summary><div class="explain">${esc(bank[j].ans)}</div></details>`).join("")}</details>
+         <small>학습용 단서입니다. 법규와 수치는 응시 시점 기준으로 확인하세요.</small>`;
+        } else if (s.stage === 1) {
+          body =
+            '<b class="blue">빈칸을 떠올린 뒤 눌러 보세요.</b><div class="parts">' +
+            render(true) +
+            "</div>";
+        } else {
+          const prompts = lines
+            .filter((line) => line.some((x) => x.id != null))
+            .map((line, j) => {
+              const items = line.filter((p) => p.id != null);
+              if (!items.length) return "";
+              return `<div class="mind"><span>${pad(j + 1)}</span>${hint ? esc(items.map((p) => (hint === 1 ? Learning.initial(p.text) : p.text)).join(" · ")) : ""}</div>`;
+            })
+            .join("");
+          body = `<div class="row"><b>${["머릿속으로 답해 보세요", "힌트 1 · 초성", "힌트 2 · 핵심어", "힌트 3 · 전체 답안"][hint]}</b><button id="hintButton" class="soft" onclick="hintNext()">${["초성 보기", "핵심어 보기", "정답 보기", "다시 가리기"][hint]}</button></div>${hint === 3 ? full : prompts}`;
+        }
+        return '<section id="lesson" class="answer">' + body + "</section>";
+      }
+
       function study() {
         const s = db.s,
           i = s.list[s.pos],
@@ -1948,13 +2181,16 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
             "</tbody></table></div>"
           : "";
         const prompt = !q.ans ? art || text : text + subPrompt(q) + table;
-        const actions = !s.open
-          ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
-          : s.quiz
-            ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
-            : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
+        const guided = s.stage != null && !s.quiz;
+        const actions = guided
+          ? `${s.stage || s.pos ? '<button class="soft" onclick="lessonStep(true)">이전</button>' : ""}<button class="primary" onclick="lessonStep()">${last ? stageNames[s.stage + 1] + " 시작" : "다음 문제"}</button>`
+          : !s.open
+            ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
+            : s.quiz
+              ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
+              : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
         show(
-          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
+          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${guided ? lesson(i) : inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
         );
       }
       function advance(ok) {
@@ -1962,6 +2198,10 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           i = s.list[s.pos];
         if (s.quiz) {
           if (bank[i].ans) (db.scores ??= {})[i] = result().score;
+          if (i < 435 && rich) {
+            db.review ??= {};
+            db.review[i] = Learning.schedule(db.review[i], ok);
+          }
           db.grade[i] = ok;
           if (!ok) s.miss.push(i);
         }
@@ -1986,6 +2226,9 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         );
       }
       Object.assign(window, {
+        lessonStep,
+        uncover,
+        hintNext,
         adjustGrade,
         retryMissed,
         topic,
@@ -2013,6 +2256,14 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         study,
         advance,
         db,
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (
+          !document.hidden &&
+          main.querySelector(".spaced") &&
+          !main.querySelector("input[type=search]")?.value
+        )
+          home();
       });
       home();
     }

@@ -1,9 +1,10 @@
 const prefix = "voltnote-pwa-";
-const cacheName = prefix + "v5";
+const cacheName = prefix + "v6";
 const assets = [
   "./",
   "./index.html",
   "./grading.js",
+  "./learning.js",
   "./manifest.webmanifest",
   "./180.png",
   "./192.png",
