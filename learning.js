@@ -96,6 +96,21 @@ const Learning = (() => {
     if (!id) return [[{ text: answer, id: 0 }]];
     return lines;
   }
-  return { day, schedule, initial, chunks };
+  // Keep just the active question in the lesson. A selection is a queue, not a stage.
+  function focusSession(s) {
+    if (!s || s.queue) return s;
+    const current = s.list[s.pos];
+    const queue = s.list.slice(s.pos + 1);
+    // In older lessons, earlier cards had only been read, not tested.
+    if (!s.quiz) queue.push(...s.list.slice(0, s.pos));
+    return {
+      ...s,
+      list: [current],
+      pos: 0,
+      queue,
+      examOnly: s.quiz && !s.typing,
+    };
+  }
+  return { day, schedule, initial, chunks, focusSession };
 })();
 if (typeof module !== "undefined") module.exports = Learning;

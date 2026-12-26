@@ -1267,7 +1267,7 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v9");
+          const cache = await caches.open("voltnote-pwa-v10");
           const paths = [
             "./",
             "./index.html",
@@ -1489,6 +1489,7 @@
       } catch {
         persist = false;
       }
+      db.s = Learning.focusSession(db.s);
       function save() {
         try {
           localStorage.setItem(key, JSON.stringify(db));
@@ -1550,9 +1551,9 @@
           n = done(ids),
           next = ids.find((i) => db.grade[i] !== true) ?? 0,
           c = bank[next].c;
-        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : rich ? "오늘의 5문제" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : rich ? "이해 → 빈칸 → 회상 → 테스트" : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
+        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 한 문제"}</h1><p>${s ? s.title + " · " + phase(s) : rich ? "이해 → 빈칸 → 회상 → 테스트" : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
 <section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
-${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="daily()"><b>기본 학습</b><small>읽기와 회상</small></button><button class="typeStart" onclick="daily('typing')"><b>타이핑 학습</b><small>따라쓰기부터 실전까지</small></button><button onclick="daily('exam')"><b>실전 테스트</b><small>힌트 없이 5문제</small></button><button onclick="collection(1)"><b>오답 반복</b><small>다시 풀기 · ${wrong().length}개</small></button></section>` : ""}${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
+${!s && db.continuePlan?.queue?.length ? `<button class="typeTopic" onclick="nextQuestion()">${esc(db.continuePlan.title)} 이어가기 · ${label(db.continuePlan.queue[0])} →</button>` : ""}${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="daily()"><b>기본 학습</b><small>한 문제씩 읽고 회상</small></button><button class="typeStart" onclick="daily('typing')"><b>타이핑 학습</b><small>따라쓰기부터 실전까지</small></button><button onclick="daily('exam')"><b>실전 테스트</b><small>힌트 없이 한 문제</small></button><button onclick="collection(1)"><b>오답 반복</b><small>다시 풀기 · ${wrong().length}개</small></button></section>` : ""}${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
       }
       function chapter(c, sets = false) {
         tab = +(c >= 12);
@@ -1583,7 +1584,7 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
       function collection(m) {
         let l = m == 1 ? wrong() : marks();
         show(
-          `<div class="row section"><h2>${m == 1 ? "오답노트" : "북마크"} · ${l.length}</h2>${l.length ? `<button class="primary" onclick="start([${l.slice(0, 10)}],'${m == 1 ? "오답" : "북마크"} 복습',${m == 1})">${Math.min(l.length, 10)}문제 복습</button>` : ""}</div>${l.length ? rows(l) : `<div class="panel empty">${icon(m == 1 ? "wrong" : "star", 35)}<p>${m == 1 ? "틀린 문제가 여기에 모입니다." : "문제 오른쪽의 북마크를 눌러 저장하세요."}</p><button class="soft" onclick="home()">학습 홈으로</button></div>`}`,
+          `<div class="row section"><h2>${m == 1 ? "오답노트" : "북마크"} · ${l.length}</h2>${l.length ? `<button class="primary" onclick="start([${l.slice(0, 10)}],'${m == 1 ? "오답" : "북마크"} 복습',${m == 1})">한 문제씩 복습</button>` : ""}</div>${l.length ? rows(l) : `<div class="panel empty">${icon(m == 1 ? "wrong" : "star", 35)}<p>${m == 1 ? "틀린 문제가 여기에 모입니다." : "문제 오른쪽의 북마크를 눌러 저장하세요."}</p><button class="soft" onclick="home()">학습 홈으로</button></div>`}`,
           m,
         );
       }
@@ -1599,12 +1600,15 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
           el.setAttribute("aria-pressed", db.marks[i]);
         }
       }
-      function daily(mode = "basic") {
+      function daily(mode = "basic", previous = null) {
         let l = ids
           .filter((i) => db.grade[i] === undefined)
           .concat(wrong().filter((i) => i < 435));
         start(
-          (l.length ? l : shuffle(ids)).slice(0, rich ? 5 : 10),
+          [
+            (l.length ? l : shuffle(ids)).find((i) => i !== previous) ??
+              (previous + 1) % ids.length,
+          ],
           mode === "typing"
             ? "타이핑 학습"
             : mode === "exam"
@@ -1623,28 +1627,74 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
         }
         return a;
       }
-      function start(l, title, quiz = false, force = false, typing = false) {
+      function start(
+        l,
+        title,
+        quiz = false,
+        force = false,
+        typing = false,
+        previewed = {},
+      ) {
         if (
           db.s &&
           !force &&
           !confirm(
-            "기존 세트를 종료하고 새로 시작할까요? 채점 기록과 북마크는 유지됩니다.",
+            "현재 문제를 종료하고 새로 시작할까요? 채점 기록과 북마크는 유지됩니다.",
           )
         )
           return;
-        db.s = {
+        delete db.continuePlan;
+        db.s = Learning.focusSession({
           list: l,
-          previewed: {},
+          previewed,
           typing,
-          stage: rich && !quiz && l.every((i) => i < 435) ? 0 : null,
+          stage: rich && !quiz && l[0] < 435 ? 0 : null,
           title,
           quiz,
           pos: 0,
-          miss: [],
+          draft: "",
+          open: false,
+        });
+        study();
+      }
+      function beginQuiz() {
+        const s = db.s;
+        db.s = {
+          list: s.list,
+          queue: s.queue,
+          examOnly: s.examOnly,
+          title: s.title,
+          typing: s.typing,
+          previewed: s.previewed,
+          stage: null,
+          quiz: true,
+          pos: 0,
           draft: "",
           open: false,
         };
         study();
+      }
+      function nextQuestion(repeat = false) {
+        const plan = db.continuePlan;
+        if (!plan) return;
+        const { id, queue, typing, title, examOnly, previewed } = plan;
+        const order = repeat ? [id, ...queue] : queue;
+        if (!order.length) {
+          const topic = topics[topicById[id]];
+          if (title === topic?.[0]) {
+            const choices = topic[1].filter((i) => i !== id);
+            const next =
+              choices.find((i) => db.grade[i] === undefined) ??
+              choices.find((i) => !db.grade[i]) ??
+              choices[0];
+            if (next != null)
+              return start([next], title, examOnly, false, typing);
+          }
+          if (title === "개별 학습" || title === "한 문제 타이핑")
+            return start([(id + 1) % ids.length], title, false, false, typing);
+          return daily(typing ? "typing" : examOnly ? "exam" : "basic", id);
+        }
+        start(order, title, examOnly, false, typing, repeat ? {} : previewed);
       }
       const phase = (s) =>
         s.quiz
@@ -2016,16 +2066,16 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
           )
           .join("");
       }
-      let count = 5;
+      let count = 1;
       function topic(k) {
         const [title, l] = topics[k],
           c = bank[l[0]].c,
           drills = l.flatMap((i) => children[i]);
         tab = +(c >= 12);
         const block = (a, sub) =>
-          `<section class="panel route"><div class="row"><b>${sub ? "한 항목씩" : "기출 전체 문항"}</b><small>${done(a)} / ${a.length} 정답</small></div>${bar(done(a), a.length)}<p>${sub ? "학습은 전체 답안부터 읽고, 테스트는 세부 질문부터 풉니다." : "실제 문항 단위로 답안을 완성합니다."}</p><div class="buttons"><button class="soft" onclick="pick(${k},${sub},false)">학습 ${Math.min(count, a.length)}개</button><button class="primary" onclick="pick(${k},${sub},true)">테스트 ${Math.min(count, a.length)}개</button></div>${!sub && rich ? `<button class="typeTopic" onclick="pick(${k},false,false,true)">타이핑 학습 ${Math.min(count, a.length)}개 →</button>` : ""}</section>`;
+          `<section class="panel route"><div class="row"><b>${sub ? "한 항목씩" : "기출 전체 문항"}</b><small>${done(a)} / ${a.length} 정답</small></div>${bar(done(a), a.length)}<p>${sub ? "전체 답안을 먼저 보고 항목 하나씩 연습합니다." : "실제 문항 단위로 답안을 완성합니다."}</p><div class="buttons"><button class="soft" onclick="pick(${k},${sub},false)">학습 ${Math.min(count, a.length)}개</button><button class="primary" onclick="pick(${k},${sub},true)">테스트 ${Math.min(count, a.length)}개</button></div>${!sub && rich ? `<button class="typeTopic" onclick="pick(${k},false,false,true)">타이핑 학습 ${Math.min(count, a.length)}개 →</button>` : ""}</section>`;
         show(
-          `<button class="pill" onclick="chapter(${c})">${icon("back")}${names[c]}</button><div class="section"><h2>${title}</h2><p>미응시 → 오답 → 정답 순으로 연습합니다.</p></div><div class="row amount"><b>한 번에</b><div class="tabs">${[1, 3, 5, 10, 10000].map((n) => `<button class="${count === n ? "on" : ""}" onclick="setCount(${k},${n})">${n === 10000 ? "전체" : n + "개"}</button>`).join("")}</div></div><div class="grid routes">${drills.length ? block(drills, true) : ""}${block(l, false)}</div><h3>문제별로 선택</h3>${rows(l)}`,
+          `<button class="pill" onclick="chapter(${c})">${icon("back")}${names[c]}</button><div class="section"><h2>${title}</h2><p>여러 개를 골라도 한 문제씩 끝까지 연습합니다.</p></div><div class="row amount"><b>선택할 분량</b><div class="tabs">${[1, 3, 5, 10, 10000].map((n) => `<button class="${count === n ? "on" : ""}" onclick="setCount(${k},${n})">${n === 10000 ? "전체" : n + "개"}</button>`).join("")}</div></div><div class="grid routes">${drills.length ? block(drills, true) : ""}${block(l, false)}</div><h3>문제별로 선택</h3>${rows(l)}`,
         );
       }
       function setCount(k, n) {
@@ -2306,22 +2356,13 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
         const next = upcoming.length
           ? Math.min(...upcoming) - Learning.day()
           : 0;
-        return `<section class="panel spaced"><div class="row"><div class="grow"><b>오늘의 복습 · ${pending.length}문제</b><p>${pending.length ? "기억을 확인할 시간이에요." : next ? "다음 복습은 " + (next === 1 ? "내일" : next + "일 후") + "이에요." : "테스트 후 1일·3일·7일째에 다시 풀어요."}</p></div>${pending.length ? `<button class="soft" onclick="start([${pending.slice(0, 5)}],'간격 복습',true)">${Math.min(5, pending.length)}문제 복습</button>` : ""}</div>
+        return `<section class="panel spaced"><div class="row"><div class="grow"><b>오늘의 복습 · ${pending.length}문제</b><p>${pending.length ? "기억을 확인할 시간이에요." : next ? "다음 복습은 " + (next === 1 ? "내일" : next + "일 후") + "이에요." : "테스트 후 1일·3일·7일째에 다시 풀어요."}</p></div>${pending.length ? `<button class="soft" onclick="start([${pending.slice(0, 5)}],'간격 복습',true)">한 문제씩 복습</button>` : ""}</div>
        ${!bank[0].memo ? '<button class="change" onclick="updateBank()">원리·암기법이 담긴 Study 문제집 불러오기 →</button>' : ""}</section>`;
       }
       function lessonStep(back = false) {
         const s = db.s;
-        if (back) {
-          if (s.pos > 0) s.pos--;
-          else if (s.stage > 0) {
-            s.stage--;
-            s.pos = s.list.length - 1;
-          }
-        } else if (++s.pos === s.list.length) {
-          s.pos = 0;
-          if (++s.stage === 3)
-            return start(shuffle(s.list), s.title, true, true);
-        }
+        s.stage = Math.max(0, s.stage + (back ? -1 : 1));
+        if (s.stage === 3) return beginQuiz();
         delete s.hint;
         delete s.seen;
         study();
@@ -2423,17 +2464,15 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
         bank,
         save,
         study,
-        start,
+        beginQuiz,
         esc,
         inputs,
         main,
-        shuffle,
       });
       function study() {
         const s = db.s,
           i = s.list[s.pos],
-          q = bank[i],
-          last = s.pos + 1 === s.list.length;
+          q = bank[i];
         const overview =
           !s.quiz && !s.open && i >= 1000 && !s.previewed?.[q.parent];
         if (overview) {
@@ -2489,50 +2528,50 @@ ${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="dai
         const actions = writing
           ? writer.actions()
           : guided
-            ? `${s.stage || s.pos ? '<button class="soft" onclick="lessonStep(true)">이전</button>' : ""}<button class="primary" onclick="lessonStep()">${last ? stageNames[s.stage + 1] + " 시작" : "다음 문제"}</button>`
+            ? `${s.stage || s.pos ? '<button class="soft" onclick="lessonStep(true)">이전</button>' : ""}<button class="primary" onclick="lessonStep()">${stageNames[s.stage + 1]} 시작</button>`
             : !s.open
               ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
               : s.quiz
                 ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
-                : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
+                : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">테스트 시작</button>`;
         show(
-          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${guided && !writing ? `<button class="typeSingle" onclick="start([${i}],'한 문제 타이핑',false,false,true)">이 문제 타이핑 연습 →</button>` : ""}${writing ? writer.content(i) : guided ? lesson(i) : inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
+          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.quiz ? "답안 작성" : s.stage != null ? s.stage + 1 + " / 4" : "한 문제"}</small></div>${bar(s.quiz ? 4 : (s.stage ?? 0) + 1, 4)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${guided && !writing ? `<button class="typeSingle" onclick="start([${i}],'한 문제 타이핑',false,false,true)">이 문제 타이핑 연습 →</button>` : ""}${writing ? writer.content(i) : guided ? lesson(i) : inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
         );
         writer.bind();
       }
       function advance(ok) {
         let s = db.s,
           i = s.list[s.pos];
-        if (s.quiz) {
-          if (bank[i].ans) (db.scores ??= {})[i] = result().score;
-          if (i < 435 && rich) {
-            db.review ??= {};
-            db.review[i] = Learning.schedule(db.review[i], ok);
-          }
-          db.grade[i] = ok;
-          if (!ok) s.miss.push(i);
+        if (!s.quiz) return beginQuiz();
+        if (bank[i].ans) (db.scores ??= {})[i] = result().score;
+        if (i < 435 && rich) {
+          db.review ??= {};
+          db.review[i] = Learning.schedule(db.review[i], ok);
         }
-        delete s.retain;
-        delete s.adjust;
-        s.open = false;
-        s.draft = "";
-        s.parts = [];
-        if (++s.pos < s.list.length) return study();
-        if (!s.quiz) return start(shuffle(s.list), s.title, true, true);
+        db.grade[i] = ok;
+
+        db.continuePlan = {
+          id: i,
+          queue: s.queue,
+          previewed: s.previewed,
+          typing: s.typing,
+          title: s.title,
+          examOnly: s.examOnly,
+        };
         db.s = null;
-        const parents = [
-            ...new Set(
-              s.list.map((i) => bank[i].parent).filter((i) => i != null),
-            ),
-          ],
-          k = topicById[i];
-        let a = s.miss,
-          n = s.list.length;
-        show(
-          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : s.typing ? `<button class="primary" onclick="daily('typing')">다음 타이핑 세트</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div>${parents.includes(6) && s.list.some((i) => i >= 1000) ? deltaButtons() : ""}${parents.length ? `<div class="buttons"><button class="soft" onclick="topic(${k})">주제 선택</button><button class="primary" onclick="start([${parents}],'기출 연결',true)">원문제 ${parents.length}개 풀기</button></div>` : ""}</div>`,
-        );
+        const parent = bank[i].parent;
+        const more = s.queue.length || parent == null;
+        show(`<div class="study panel empty">
+         <b class="blue">${label(i)}</b><h1>${ok ? "한 문제 완료!" : "오답노트에 저장했어요"}</h1>
+         <p>${ok ? "여기서 쉬거나 다음 문제를 선택하세요." : "같은 문제를 다시 연습할 수 있어요."}</p>
+         <div class="buttons"><button class="soft" onclick="home()">학습 홈</button><button class="${ok ? "soft" : "primary"}" onclick="nextQuestion(true)">${s.examOnly ? "다시 풀기" : "다시 학습"}</button></div>
+         ${more ? `<div class="buttons"><button class="${ok ? "primary" : "soft"}" onclick="nextQuestion()">다음 문제 →</button></div>` : ""}
+         ${parent === 6 && i >= 1000 ? deltaButtons() : ""}
+         ${parent != null ? `<div class="buttons"><button class="soft" onclick="topic(${topicById[i]})">주제 선택</button><button class="soft" onclick="start([${parent}],'기출 연결',true)">원문제 풀기</button></div>` : ""}
+        </div>`);
       }
       Object.assign(window, {
+        nextQuestion,
         writer,
         beginParts,
         lessonStep,

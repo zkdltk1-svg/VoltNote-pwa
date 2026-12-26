@@ -32,3 +32,31 @@ test("longer keywords win and smaller numbers do not match within others", () =>
   );
   assert.equal(lines.map((l) => l.map((t) => t.text).join("")).join("\n"), ans);
 });
+test("focus a single question and keep the selection in order", () => {
+  const { focusSession } = require("../learning");
+  const session = focusSession({ list: [6, 8, 10], pos: 0, quiz: false });
+  assert.deepEqual(session.list, [6]);
+  assert.deepEqual(session.queue, [8, 10]);
+  assert.deepEqual(focusSession(session), session);
+});
+test("migrate unfinished lessons without losing typed text or previous cards", () => {
+  const { focusSession } = require("../learning");
+  const active = {
+    list: [0, 2, 4, 6],
+    pos: 2,
+    stage: 0,
+    line: 1,
+    typing: true,
+    quiz: false,
+    draft: "작성중",
+  };
+  const moved = focusSession(active);
+  assert.deepEqual(moved.list, [4]);
+  assert.equal(moved.pos, 0);
+  assert.equal(moved.line, 1);
+  assert.equal(moved.draft, active.draft);
+  assert.deepEqual(moved.queue, [6, 0, 2]);
+  const quiz = focusSession({ ...active, quiz: true, typing: false });
+  assert.deepEqual(quiz.queue, [6]);
+  assert.equal(quiz.examOnly, true);
+});

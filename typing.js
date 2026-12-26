@@ -58,17 +58,7 @@ const Typing = (() => {
     }
     return rows.length ? rows : [{ text: q.ans, group: "" }];
   }
-  function create({
-    db,
-    bank,
-    save,
-    study,
-    start,
-    esc,
-    inputs,
-    main,
-    shuffle,
-  }) {
+  function create({ db, bank, save, study, beginQuiz, esc, inputs, main }) {
     const current = () => bank[db.s.list[db.s.pos]];
     const chunks = (q) => {
       if (q.fields?.length)
@@ -162,16 +152,13 @@ const Typing = (() => {
     }
     function actions() {
       const s = db.s,
-        n = s.line || 0,
-        last = s.pos === s.list.length - 1;
+        n = s.line || 0;
       if (s.stage === 2 && !s.open)
         return '<button class="soft" onclick="writer.step(true)">이전</button><button class="primary" onclick="db.s.open=true;study();document.querySelector(\'.comparison\').scrollIntoView({block:\'nearest\'})">연습 채점</button>';
       const next =
         s.stage === 0 && n < lines(current()).length - 1
           ? "다음 줄"
-          : last
-            ? stages[s.stage + 1] + " 시작"
-            : "다음 문제";
+          : stages[s.stage + 1] + " 시작";
       return (
         (s.stage || s.pos || n
           ? '<button class="soft" onclick="writer.step(true)">이전</button>'
@@ -193,19 +180,10 @@ const Typing = (() => {
       if (s.stage === 0 && line >= 0 && line < lines(current()).length)
         s.line = line;
       else {
-        s.pos += offset;
-        if (s.pos < 0) {
-          s.pos = s.list.length - 1;
-          s.stage--;
-        }
-        if (s.pos === s.list.length) {
-          s.pos = 0;
-          s.stage++;
-        }
+        s.stage += offset;
         s.line = back && s.stage === 0 ? lines(current()).length - 1 : 0;
       }
-      if (s.stage === 3)
-        return start(shuffle(s.list), s.title, true, true, true);
+      if (s.stage === 3) return beginQuiz();
       s.draft = "";
       s.parts = [];
       s.open = false;
