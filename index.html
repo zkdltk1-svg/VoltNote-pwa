@@ -764,6 +764,107 @@
         padding: 7px;
       }
     }
+    .route {
+      padding: 22px;
+    }
+    .route b {
+      font-size: 19px;
+    }
+    .route .bar {
+      margin: 13px 0;
+    }
+    .routes {
+      margin: 20px 0 32px;
+    }
+    .route .buttons button {
+      padding: 12px 5px;
+    }
+    .cue {
+      padding: 16px;
+      background: #edf3ff;
+      color: #214cbe;
+      border-radius: 14px;
+      margin: 15px 0;
+    }
+    .cue details {
+      margin-bottom: 0;
+    }
+    .cue details div {
+      margin-top: 9px;
+      color: #344764;
+      line-height: 1.65;
+    }
+    .focusCell {
+      background: #fff0b8;
+      font-weight: 800;
+      color: #854600;
+    }
+    .mini {
+      color: #2354d7;
+      font-size: 14px;
+      padding: 10px;
+      background: #eaf0ff;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .hintLink {
+      color: #3159ba;
+      display: block;
+      font-size: 14px;
+      padding: 12px 0;
+    }
+    .amount .tabs button {
+      padding: 8px 14px;
+    }
+    .chapterNav {
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .chapterNav .tabs button {
+      padding: 8px 13px;
+    }
+    .route p {
+      min-height: 2em;
+    }
+    .topicname {
+      font-size: 13px;
+      color: #62738f;
+      margin: 6px 0;
+    }
+    .item .grow small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item .grow {
+      min-width: 0;
+    }
+    .clabel {
+      color: #2654cc;
+    }
+    @media (max-width: 570px) {
+      .amount .tabs button {
+        padding: 7px;
+      }
+      .amount {
+        flex-wrap: wrap;
+      }
+      .item {
+        gap: 6px;
+      }
+      .mini {
+        font-size: 12px;
+        padding: 9px 6px;
+      }
+      .route {
+        padding: 16px;
+      }
+      .route p {
+        min-height: auto;
+      }
+      .chapterNav h2 {
+        width: 100%;
+      }
+    }
   </style>
   <header>
     <div>
@@ -843,7 +944,7 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v3");
+          const cache = await caches.open("voltnote-pwa-v4");
           const paths = [
             "./",
             "./index.html",
@@ -1064,8 +1165,9 @@
           persist = false;
         }
       }
-      const wrong = () => ids.filter((i) => db.grade[i] === false),
-        marks = () => ids.filter((i) => db.marks[i]),
+      const wrong = () =>
+          ids.concat(exercises).filter((i) => db.grade[i] === false),
+        marks = () => ids.concat(exercises).filter((i) => db.marks[i]),
         done = (l) => l.filter((i) => db.grade[i] === true).length,
         bar = (a, b) =>
           '<div class="bar"><div style="width:' +
@@ -1083,7 +1185,8 @@
           names[bank[i].c] +
           " " +
           pad(bank[i].n) +
-          "번";
+          "번" +
+          (bank[i].part ? " · 항목 " + bank[i].part : "");
       function show(html, m = 0) {
         window.speechSynthesis?.cancel();
         mode = m;
@@ -1116,23 +1219,22 @@
           n = done(ids),
           next = ids.find((i) => db.grade[i] !== true) ?? 0,
           c = bank[next].c;
-        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : "단답·감리 기출로 실기 준비하기"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
+        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
 <section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
 ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
       }
-      function chapter(c) {
+      function chapter(c, sets = false) {
         tab = +(c >= 12);
         let l = chap[c];
         show(
-          `<button class="pill" onclick="home()">${icon("back")} 단원 목록</button><div class="row section"><h2>${names[c]}</h2><small>총 ${l.length}문제</small></div><div class="grid">${Array.from(
-            { length: Math.ceil(l.length / 10) },
-            (_, k) => {
-              let a = l.slice(k * 10, k * 10 + 10);
-              return `<button class="unit set" onclick="start([${a}],'세트 ${k + 1}번')"><div class="row"><b>세트 ${pad(k + 1)}　${k * 10 + 1}–${k * 10 + a.length}번</b>${icon("right")}</div><p>정답 ${done(a)} / ${a.length}</p>${bar(done(a), a.length)}</button>`;
-            },
-          ).join(
-            "",
-          )}</div><div class="section"><h2>문제 목록</h2></div>${rows(l)}`,
+          `<button class="pill" onclick="home()">${icon("back")} 단원 목록</button><div class="row section chapterNav"><h2>${names[c]}</h2><div class="tabs"><button class="${!sets ? "on" : ""}" onclick="chapter(${c})">세부 주제</button><button class="${sets ? "on" : ""}" onclick="chapter(${c},true)">10문제 세트</button></div></div><div class="grid">${
+            !sets
+              ? byTopic(c)
+              : Array.from({ length: Math.ceil(l.length / 10) }, (_, k) => {
+                  let a = l.slice(k * 10, k * 10 + 10);
+                  return `<button class="unit set" onclick="start([${a}],'세트 ${k + 1}번')"><div class="row"><b>세트 ${pad(k + 1)}　${k * 10 + 1}–${k * 10 + a.length}번</b>${icon("right")}</div><p>정답 ${done(a)} / ${a.length}</p>${bar(done(a), a.length)}</button>`;
+                }).join("")
+          }</div><div class="section"><h2>문제 목록</h2></div>${rows(l)}`,
         );
       }
       function rows(l) {
@@ -1141,7 +1243,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           l
             .map(
               (i) =>
-                `<div class="item"><button class="grow" onclick="start([${i}],'개별 학습')"><small>${label(i)} · ${bank[i].p}쪽 · ${db.grade[i] === true ? "정답" : db.grade[i] === false ? "오답" : "미응시"}</small>${esc(bank[i].t)}</button>${mark(i)}</div>`,
+                `<div class="item"><button class="grow" onclick="start([${i}],'개별 학습')"><small>${label(i)} · ${bank[i].p}쪽 · ${db.grade[i] === true ? "정답" : db.grade[i] === false ? "오답" : "미응시"}</small>${esc(bank[i].cue || bank[i].t)}</button>${children[i]?.length ? `<button class="mini" onclick="start(children[${i}],'항목 연습')">항목 ${children[i].length}개</button>` : ""}${mark(i)}</div>`,
             )
             .join("") +
           "</section>"
@@ -1216,18 +1318,315 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           .toLowerCase()
           .replace(/[\s\[\]]/g, "")
           .replace(/[.。]$/, "");
-      const findIndex = bank.map((q, i) =>
-        norm(
+      const topics = [
+        ["병렬운전과 결선", [0, 6, 7, 40]],
+        ["변압기 종류와 특성", [1, 2, 3, 4, 5, 8, 38]],
+        ["고장과 보호장치", [9, 10, 11, 12, 13, 14, 15, 36, 39]],
+        ["손실·효율과 시험", [16, 17, 18, 19, 20, 35, 37]],
+        ["절연유와 호흡작용", [21, 22, 23, 24, 25, 26, 27]],
+        ["절연·냉각 방식", [28, 29, 30]],
+        ["중성점과 탭", [31, 32, 33, 34]],
+        ["수변전 계획·설계", [41, 42, 43, 44, 45, 92, 94]],
+        ["수용률·부등률·부하율", [46, 47, 48, 93, 104, 116, 118]],
+        ["계기용 변성기", [49, 50, 51, 53, 54, 96, 100, 101, 114]],
+        ["영상 검출과 지락보호", [52, 55, 56, 89, 97, 112, 121]],
+        ["단로기와 차단기", [57, 58, 59, 60, 64, 65, 95, 108, 109, 110, 119]],
+        ["트립과 보호계전기", [61, 62, 63, 75, 76, 77, 78, 111, 117, 120, 122]],
+        ["가스절연 설비", [66, 67, 68, 98]],
+        ["개폐기·자동전환", [69, 86, 87, 88, 91, 106, 113]],
+        ["전력량계와 잠동", [70, 72, 73, 74]],
+        ["인입선과 케이블", [71, 90, 115]],
+        ["단락·절연협조·차동보호", [79, 80, 81, 83, 107]],
+        ["기기 약호와 도면 기호", [82, 102, 123, 124, 125]],
+        ["수배전반과 결선도", [84, 85, 99, 103, 105]],
+        ["전선 명칭과 선정", [126, 127, 128, 129, 130, 156, 158]],
+        ["수구·배선 용어", [131, 132, 133, 144]],
+        ["덕트·배관·박스", [134, 135, 136, 137, 138, 153, 157, 159]],
+        ["방화·방폭과 이격거리", [139, 140, 147, 148, 152]],
+        ["점멸기·접점·차단기", [141, 142, 143, 145, 146, 154]],
+        ["수중조명과 욕실 안전", [149, 150, 151, 155, 160]],
+        ["전동기 보호와 제어반", [161, 162, 163, 164, 178]],
+        ["기동 방식", [165, 166, 167, 170, 171, 174, 179]],
+        ["속도·제동·역회전", [168, 169, 176, 177]],
+        ["선정·절전·진동", [172, 173, 175]],
+        ["가공선과 코로나", [180, 181, 182, 183, 184, 200, 207]],
+        ["전압 조정과 플리커", [185, 186, 187, 188, 189]],
+        ["모선과 계통보호", [190, 191, 192, 193, 194, 195, 196, 208]],
+        ["중성점과 배전 방식", [197, 198, 199, 201]],
+        ["지중전선로", [202, 203, 204, 212]],
+        ["유도장해와 대책", [205, 206, 214]],
+        ["뱅킹과 수전 방식", [209, 210, 211, 213]],
+        ["전압과 설비 용어", [215, 216]],
+        ["접지 목적과 계통", [217, 218, 219, 220, 221, 244, 246, 248]],
+        ["접지저항·대지저항률", [222, 223, 224, 247, 251]],
+        ["케이블 사고점 탐지", [226, 227, 228, 230, 252]],
+        ["계측기와 절연 시험", [225, 229, 231, 232, 243, 249, 256]],
+        ["감전과 전기재해", [233, 234, 235, 236, 237]],
+        ["고조파와 서지보호", [238, 239, 240, 241, 242, 250]],
+        ["보호도체와 접지 기준", [245, 253, 254, 255]],
+        ["측광 단위·효율·계산", [257, 258, 259, 260, 277]],
+        ["설계와 눈부심 방지", [261, 262, 263, 264, 280]],
+        ["백열·형광·LED", [265, 266, 267, 268, 269, 270, 278]],
+        ["HID와 특수 광원", [271, 272, 273, 274]],
+        ["조명기구와 건축화조명", [275, 276, 279, 281, 282]],
+        ["예비전원과 발전기실", [283, 284, 285]],
+        ["전지 특성과 용량", [286, 287, 288, 289, 294, 295]],
+        ["열화와 고장 진단", [290, 291, 292, 293]],
+        ["무정전 전원장치", [296, 297, 298, 299]],
+        ["충전 방식과 설비", [300, 301, 302, 303]],
+        ["역률과 용량 선정", [304, 305, 306, 307, 321]],
+        ["설치와 개폐 제어", [308, 309, 310, 315]],
+        ["보호·점검·방전", [311, 312, 313, 314, 316]],
+        ["직렬리액터와 페란티 현상", [317, 318, 319, 320, 322]],
+        ["퓨즈 기능과 선정", [323, 324, 325, 326]],
+        ["장단점과 큐비클", [327, 328, 329]],
+        ["정격과 용단 시간", [330, 331, 332]],
+        ["피뢰기 기능과 구성", [333, 334, 335, 347, 352]],
+        ["설치·점검·구매", [336, 337, 338, 339]],
+        ["정격전압과 방전전류", [341, 346, 349]],
+        ["서지흡수기와 VCB", [340, 343, 344, 345, 348]],
+        ["외부 피뢰시스템", [342, 350, 351]],
+        ["신재생에너지", [353, 366, 386, 394]],
+        ["동기발전기·병렬운전", [354, 355, 357, 358, 376, 393]],
+        ["부하 불평형과 전압강하", [359, 360, 361, 367]],
+        ["가공선과 시설 높이", [363, 364, 384, 389, 396]],
+        ["제어·계전·통신", [365, 370, 388]],
+        ["차단기와 과전류", [356, 369, 385, 387]],
+        ["변류기 정격과 환경", [373, 374, 375]],
+        ["전선 식별과 보호도체", [371, 380, 381, 382, 391, 398]],
+        ["절연·고장·정전기 보호", [372, 378, 379, 397]],
+        ["시설 공간과 안전거리", [368, 377, 390, 392, 399, 400]],
+        ["설비 용어·전기 품질·전원", [362, 383, 395]],
+        ["시운전과 준공검사", [401, 413, 417]],
+        ["설계도서 검토와 승인", [402, 405, 406, 411]],
+        ["안전관리와 공사 중지", [403, 404, 410]],
+        ["착공·현장 서식·공정", [409, 412, 415]],
+        ["감리원 업무와 검사", [407, 414]],
+        ["설계변경과 계약금액", [408, 416, 418]],
+        ["설계 경제성·문서 관리", [419, 420, 421]],
+        ["감리 범위와 기록", [422, 426]],
+        ["계측기 교정과 점검주기", [423, 424, 425]],
+        ["설계업 등록·변경", [427, 430, 431]],
+        ["시방서와 해석 순위", [428, 429]],
+        ["품질·감리 신고·중지", [432, 433, 434]],
+      ];
+      const topicById = [],
+        children = ids.map(() => []),
+        exercises = [];
+      topics.forEach(([name, l], k) => l.forEach((i) => (topicById[i] = k)));
+      for (const i of [45, 99, 105, 341])
+        bank[i].t = bank[i].t.replace(/^9 kV/, "22.9 kV");
+      bank[112].t = bank[112].t.replace(/^6 kV/, "6.6 kV");
+      function splitQuestion(i) {
+        const q = bank[i],
+          f = q.fields;
+        const parts = [];
+        function add(t, ans, extra = {}) {
+          parts.push({
+            t,
+            ans,
+            ...extra,
+            c: q.c,
+            n: q.n,
+            p: q.p,
+            meta: q.meta,
+            parent: i,
+            part: parts.length + 1,
+          });
+        }
+        const circle = (j) => String.fromCodePoint(9312 + j);
+        if (f?.length > 1) {
+          f.forEach((ans, j) => {
+            const token = circle(j);
+            const key =
+              {
+                149: ["1차측", "2차측"],
+                259: [
+                  "광색이 같은 흑체의 온도",
+                  "빛의 분광 특성이 색의 보임에 미치는 효과",
+                ],
+              }[i]?.[j] ||
+              (q.t.includes(token) || q.table ? token : "(" + (j + 1) + ")");
+            let table = q.table;
+            if (table) {
+              const rows = table
+                .slice(1)
+                .filter((row) => row.some((cell) => cell.includes(token)));
+              if (rows.length && i !== 177) table = [table[0], ...rows];
+            }
+            add(q.t, ans, {
+              cue: key + " 항목만 답하세요.",
+              target: token,
+              table,
+            });
+          });
+        } else if (!f) {
+          const lines = q.ans
+            .split("\n")
+            .map((x) => x.trim())
+            .filter(Boolean);
+          if (lines.length < 2) return;
+          const groups = [];
+          let group = "";
+          for (const [pos, line] of lines.entries()) {
+            if (/^\(\d+\)/.test(line)) group = "";
+            if (
+              line.endsWith(":") ||
+              line.endsWith("시오.") ||
+              (/^\(\d+\)/.test(line) &&
+                /^[①-⑳]/.test(lines[pos + 1] || "") &&
+                !line.includes("→") &&
+                !line.includes(" : ") &&
+                line.length < 55)
+            ) {
+              group = line
+                .replace(/^\(\d+\)\s*/, "")
+                .replace(/:$/, "")
+                .trim();
+              continue;
+            }
+            if (/^\[[^\]]+\]$/.test(line)) {
+              group = line;
+              continue;
+            }
+            if (/^\(\d+\)$/.test(line)) return;
+            groups.push({ group, line });
+          }
+          if (groups.length < 2 || groups.length > 18) return;
+          groups.forEach(({ line, group }, j) => {
+            const val = line.replace(/^([①-⑳]|\(\d+\))\s*/, ""),
+              pair = val.match(/^(.{1,44}?) (?:—|:|→|=) (.+)$/);
+            if (i === 0 && pair) {
+              add(
+                "단상 변압기의 병렬운전 조건 중 다음 조건이 맞지 않으면 어떤 현상이 발생하는가?\n" +
+                  pair[1],
+                pair[2],
+              );
+              add(
+                "단상 변압기 병렬운전 중 다음 현상이 나타났다. 지켜지지 않은 조건은?\n" +
+                  pair[2],
+                pair[1],
+              );
+              return;
+            }
+            if (pair && !q.table && i !== 298) {
+              add(q.t, pair[2], {
+                cue:
+                  (group ? group + " · " : "") +
+                  pair[1] +
+                  (/[?]|시오\./.test(pair[1]) ? "" : " — 이 항목만 답하세요."),
+              });
+              return;
+            }
+            if (i === 257 || i === 126) {
+              const p = val.indexOf(" ");
+              if (p > 0) {
+                add(
+                  val.slice(0, p) +
+                    (i === 257
+                      ? "의 단위와 정의는?"
+                      : " 전선의 우리말 명칭은?"),
+                  val.slice(p + 1),
+                );
+                return;
+              }
+            }
+            if ([35, 48, 45, 298].includes(i)) {
+              const cues = {
+                35: ["손실 두 종류", "효율 계산식", "최대효율 조건"],
+                48: ["부하율 계산식", "부하율의 의미", "부하율이 작은 경우"],
+                45: ["유효높이", "추정 면적"],
+                298: ["AC → DC 변환부", "DC → AC 변환부"],
+              };
+              add(q.t, val.split(" : ").pop(), {
+                cue: cues[i][j] + "만 답하세요.",
+              });
+              return;
+            }
+            const rest = groups
+              .filter((g, k) => g.group === group && k !== j)
+              .map((g) => g.line);
+            if (!rest.length && !group) return;
+            add(q.t, val, {
+              cue:
+                (group ? group + " " : "") +
+                (rest.length
+                  ? "빠진 한 항목을 떠올리세요."
+                  : "이 항목만 답하세요."),
+              clues: rest,
+              table: q.table,
+            });
+          });
+        }
+        if (parts.length < 2) return;
+        parts.forEach((card, j) => {
+          const key = 1000 + i * 100 + j;
+          bank[key] = card;
+          children[i].push(key);
+          exercises.push(key);
+          topicById[key] = topicById[i];
+        });
+      }
+      if (rich) ids.forEach(splitQuestion);
+      function byTopic(c) {
+        return topics
+          .map(([name, l], k) =>
+            bank[l[0]].c !== c
+              ? ""
+              : `<button class="unit set" onclick="topic(${k})"><div class="row"><b>${name}</b>${icon("right")}</div><p>기출 ${done(l)} / ${l.length}문제${l.some((i) => children[i].length) ? "　·　한 항목씩 " + l.flatMap((i) => children[i]).length + "개" : ""}</p>${bar(done(l), l.length)}</button>`,
+          )
+          .join("");
+      }
+      let count = 5;
+      function topic(k) {
+        const [title, l] = topics[k],
+          c = bank[l[0]].c,
+          drills = l.flatMap((i) => children[i]);
+        tab = +(c >= 12);
+        const block = (a, sub) =>
+          `<section class="panel route"><div class="row"><b>${sub ? "한 항목씩" : "기출 전체 문항"}</b><small>${done(a)} / ${a.length} 정답</small></div>${bar(done(a), a.length)}<p>${sub ? "빈칸 하나, 조건 하나씩 나눠서 연습합니다." : "실제 문항 단위로 답안을 완성합니다."}</p><div class="buttons"><button class="soft" onclick="pick(${k},${sub},false)">학습 ${Math.min(count, a.length)}개</button><button class="primary" onclick="pick(${k},${sub},true)">테스트 ${Math.min(count, a.length)}개</button></div></section>`;
+        show(
+          `<button class="pill" onclick="chapter(${c})">${icon("back")}${names[c]}</button><div class="section"><h2>${title}</h2><p>미응시 → 오답 → 정답 순으로 연습합니다.</p></div><div class="row amount"><b>한 번에</b><div class="tabs">${[1, 3, 5, 10, 10000].map((n) => `<button class="${count === n ? "on" : ""}" onclick="setCount(${k},${n})">${n === 10000 ? "전체" : n + "개"}</button>`).join("")}</div></div><div class="grid routes">${drills.length ? block(drills, true) : ""}${block(l, false)}</div><h3>문제별로 선택</h3>${rows(l)}`,
+        );
+      }
+      function setCount(k, n) {
+        count = n;
+        topic(k);
+      }
+      function pick(k, sub, quiz) {
+        const [name, l] = topics[k],
+          a = sub ? l.flatMap((i) => children[i]) : l;
+        const rank = (i) =>
+          db.grade[i] === undefined ? 0 : db.grade[i] ? 2 : 1;
+        const list = shuffle(a)
+          .sort((a, b) => rank(a) - rank(b))
+          .slice(0, count);
+        start(list, sub ? "항목 연습" : name, quiz);
+      }
+      function subPrompt(q) {
+        if (q.parent == null) return "";
+        return `<div class="cue"><strong>${esc(q.cue || "조건과 현상을 연결하세요.")}</strong>${q.clues?.length ? `<details open><summary>나머지 답안 ${q.clues.length}개</summary>${q.clues.map((t) => "<div>" + esc(t) + "</div>").join("")}</details>` : ""}</div>`;
+      }
+      function originOf(i) {
+        const q = bank[i];
+        if (q.parent == null) return "";
+        const parent = bank[q.parent];
+        return `<details><summary>원문제와 전체 답안</summary><p class="explain">${esc(parent.t)}</p><div class="explain">${esc(parent.ans)}</div></details>`;
+      }
+      const findIndex = ids.map((i) => {
+        const q = bank[i];
+        return norm(
           [
             label(i),
+            topics[topicById[i]][0],
             q.t,
             q.ans,
             q.table?.flat().join(" "),
             q.meta,
             q.explain,
           ].join(" "),
-        ),
-      );
+        );
+      });
       let hits = [];
       function lookup(value) {
         const words = value.trim().split(/\s+/).map(norm);
@@ -1275,7 +1674,8 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
           return;
         }
         const voice = new SpeechSynthesisUtterance(
-          bank[i][answer ? "ans" : "t"],
+          bank[i][answer ? "ans" : "t"] +
+            (!answer && bank[i].cue ? " " + bank[i].cue : ""),
         );
         voice.lang = "ko-KR";
         voice.rate = 0.92;
@@ -1375,7 +1775,7 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         const original = q.ans
           ? ""
           : q.a.map((a) => photo(a, "원문 정답")).join("");
-        return `<div class="answer">${notice}${body}${original}<p>${s.quiz ? "최종 채점은 아래 버튼으로 직접 선택하세요." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
+        return `<div class="answer">${notice}${body}${originOf(i)}${original}<p>${s.quiz ? "최종 채점은 아래 버튼으로 직접 선택하세요." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
       }
       function maskLines(el) {
         const wrap = el.previousElementSibling;
@@ -1421,20 +1821,29 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
               .map(
                 (row) =>
                   "<tr>" +
-                  row.map((t) => "<td>" + esc(t) + "</td>").join("") +
+                  row
+                    .map(
+                      (t) =>
+                        (q.target && t.includes(q.target)
+                          ? '<td class="focusCell">'
+                          : "<td>") +
+                        esc(t) +
+                        "</td>",
+                    )
+                    .join("") +
                   "</tr>",
               )
               .join("") +
             "</tbody></table></div>"
           : "";
-        const prompt = !q.ans ? art || text : text + table;
+        const prompt = !q.ans ? art || text : text + subPrompt(q) + table;
         const actions = !s.open
           ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">정답 확인</button>`
           : s.quiz
             ? '<button class="bad" onclick="advance(false)">틀렸어요</button><button class="primary" onclick="advance(true)">맞았어요</button>'
             : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
         show(
-          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small>${prompt}${inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
+          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
         );
       }
       function advance(ok) {
@@ -1450,13 +1859,23 @@ ${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><d
         if (++s.pos < s.list.length) return study();
         if (!s.quiz) return start(shuffle(s.list), s.title, true, true);
         db.s = null;
+        const parents = [
+            ...new Set(
+              s.list.map((i) => bank[i].parent).filter((i) => i != null),
+            ),
+          ],
+          k = topicById[i];
         let a = s.miss,
           n = s.list.length;
         show(
-          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div></div>`,
+          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div>${parents.length ? `<div class="buttons"><button class="soft" onclick="topic(${k})">주제 선택</button><button class="primary" onclick="start([${parents}],'기출 연결',true)">원문제 ${parents.length}개 풀기</button></div>` : ""}</div>`,
         );
       }
       Object.assign(window, {
+        topic,
+        setCount,
+        pick,
+        children,
         lookup,
         updateBank,
         readAloud,
