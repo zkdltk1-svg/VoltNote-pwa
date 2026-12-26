@@ -1015,6 +1015,196 @@
       padding: 12px 16px;
       font-size: 15px;
     }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modes button {
+      background: white;
+      padding: 16px;
+      text-align: left;
+      border-radius: 16px;
+      border: 1px solid #dce4f4;
+      line-height: 1.5;
+    }
+    .modes small {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      color: #546381;
+    }
+    .modes .typeStart,
+    .typeTopic {
+      background: #e9f1ff;
+      color: #1846bb;
+      border: 1px solid #adc8ff;
+    }
+    .typeTopic {
+      width: 100%;
+      margin-top: 10px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .typeSingle {
+      color: #2454c9;
+      font-weight: 700;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    .writing {
+      margin: 20px 0 0;
+      border-top: 1px solid #e2e7f3;
+    }
+    .typeRail {
+      display: flex;
+      gap: 4px;
+      padding: 16px 0 20px;
+    }
+    .typeRail span {
+      flex: 1;
+      text-align: center;
+      border-radius: 7px;
+      color: #65728c;
+      background: #f1f4fa;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .typeRail .here {
+      background: #2658df;
+      color: white;
+    }
+    .typeRail .past {
+      background: #e6f8ef;
+      color: #026449;
+    }
+    .copySource {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border-radius: 14px;
+      background: #f3f6fc;
+      padding: 16px;
+      margin: 14px 0 4px;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+    .match,
+    .typeStatus.success {
+      color: #037852;
+    }
+    .mistake,
+    .typeStatus.error {
+      color: #b22232;
+    }
+    .mistake {
+      background: #ffd8df;
+      border-bottom: 2px solid #ce3243;
+    }
+    .cursor {
+      border-bottom: 2px solid #285de5;
+    }
+    #copyInput {
+      font-size: 18px;
+      min-height: 94px;
+      line-height: 1.6;
+    }
+    .typeStatus {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 12px 0;
+      color: #4e6388;
+    }
+    .keypad {
+      display: flex;
+      gap: 6px;
+      padding: 7px 0 10px;
+      overflow: auto;
+      max-width: 100%;
+      scrollbar-width: thin;
+    }
+    .keypad button {
+      background: #f0f4fc;
+      color: #264374;
+      min-width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-family: system-ui;
+    }
+    .keypad button:active,
+    .keypad button:hover {
+      background: #dbe8fe;
+    }
+    .writeSkip {
+      display: block;
+      margin: 16px auto;
+      color: #536582;
+    }
+    #writeNext:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    .fillText {
+      font-size: 17px;
+      line-height: 2;
+      overflow-wrap: anywhere;
+      margin-top: 12px;
+    }
+    .fillText > div {
+      border-bottom: 1px solid #edf1f8;
+      padding: 6px 0;
+    }
+    .fillText input {
+      margin: 2px;
+      max-width: calc(100% - 4px);
+      font-size: 16px;
+      padding: 9px 10px;
+      line-height: 1.4;
+      border: 1px solid #97b5eb;
+      border-radius: 10px;
+      background: #f1f6ff;
+    }
+    .fillText input.hit {
+      color: #006847;
+      background: #edfff6;
+      border-color: #49ae84;
+    }
+    .fillText input[aria-invalid="true"] {
+      color: #b52131;
+      background: #fff2f3;
+      border-color: #ce3243;
+    }
+    #wordKey {
+      background: #eef3ff;
+      color: #1b469e;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+    #wordKey span {
+      display: inline-block;
+      max-width: 100%;
+      margin: 5px;
+    }
+    @media (max-width: 680px) {
+      .modes {
+        grid-template-columns: 1fr 1fr;
+      }
+      .modes button {
+        padding: 12px;
+      }
+      .typeRail span {
+        font-size: 11px;
+      }
+      .copySource {
+        font-size: 18px;
+      }
+    }
   </style>
   <header>
     <div>
@@ -1086,6 +1276,7 @@
         d="M100 80q5-9 17-8 11-20 27 0 11-3 18 8ZM293 141q7-9 15-8 12-21 28 0 11-2 16 8Z"
       /></svg
   ></template>
+  <script src="./typing.js"></script>
   <script src="./prompts.js"></script>
   <script src="./learning.js"></script>
   <script src="./grading.js"></script>
@@ -1097,13 +1288,14 @@
         .register("./sw.js", { scope: "./" })
         .then(() => navigator.serviceWorker.ready)
         .then(async () => {
-          const cache = await caches.open("voltnote-pwa-v7");
+          const cache = await caches.open("voltnote-pwa-v8");
           const paths = [
             "./",
             "./index.html",
             "./grading.js",
             "./learning.js",
             "./prompts.js",
+            "./typing.js",
             "./manifest.webmanifest",
             "./180.png",
             "./192.png",
@@ -1381,7 +1573,7 @@
           c = bank[next].c;
         show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : rich ? "오늘의 5문제" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : rich ? "이해 → 빈칸 → 회상 → 테스트" : "16개 단원 · 90개 세부 주제"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
 <section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
-${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
+${rich ? `<section class="modes" aria-label="학습 방식"><button onclick="daily()"><b>기본 학습</b><small>읽기와 회상</small></button><button class="typeStart" onclick="daily('typing')"><b>타이핑 학습</b><small>따라쓰기부터 실전까지</small></button><button onclick="daily('exam')"><b>실전 테스트</b><small>힌트 없이 5문제</small></button><button onclick="collection(1)"><b>오답 반복</b><small>다시 풀기 · ${wrong().length}개</small></button></section>` : ""}${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div></div><center><button class="change" onclick="updateBank()">문제집 교체</button></center>`);
       }
       function chapter(c, sets = false) {
         tab = +(c >= 12);
@@ -1428,13 +1620,20 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
           el.setAttribute("aria-pressed", db.marks[i]);
         }
       }
-      function daily() {
+      function daily(mode = "basic") {
         let l = ids
           .filter((i) => db.grade[i] === undefined)
           .concat(wrong().filter((i) => i < 435));
         start(
           (l.length ? l : shuffle(ids)).slice(0, rich ? 5 : 10),
-          "오늘의 학습",
+          mode === "typing"
+            ? "타이핑 학습"
+            : mode === "exam"
+              ? "실전 테스트"
+              : "오늘의 학습",
+          mode === "exam",
+          false,
+          mode === "typing",
         );
       }
       function shuffle(a) {
@@ -1445,7 +1644,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         }
         return a;
       }
-      function start(l, title, quiz = false, force = false) {
+      function start(l, title, quiz = false, force = false, typing = false) {
         if (
           db.s &&
           !force &&
@@ -1457,6 +1656,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         db.s = {
           list: l,
           previewed: {},
+          typing,
           stage: rich && !quiz && l.every((i) => i < 435) ? 0 : null,
           title,
           quiz,
@@ -1469,10 +1669,14 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
       }
       const phase = (s) =>
         s.quiz
-          ? "주관식 테스트"
-          : s.stage != null
-            ? s.stage + 1 + " · " + stageNames[s.stage]
-            : "문제 학습";
+          ? s.typing
+            ? "4 · 실전 테스트"
+            : "주관식 테스트"
+          : s.typing
+            ? s.stage + 1 + " · " + Typing.stages[s.stage]
+            : s.stage != null
+              ? s.stage + 1 + " · " + stageNames[s.stage]
+              : "문제 학습";
       function zoom(el) {
         dlg.innerHTML =
           '<div class="row"><b>원문 확대</b><button class="soft">닫기</button></div><img src="' +
@@ -1749,6 +1953,41 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
           /장단점$/,
           "장점과 단점을 각각 3가지씩 쓰시오.",
         );
+        // Preserve entire expressions when turning the answer into blanks.
+        bank[6].focus = [
+          "제3고조파",
+          "순환",
+          "V결선",
+          "상전류",
+          "선전류",
+          "1/√3",
+          "대전류",
+          "중성점",
+          "지락사고",
+          "권수비",
+          "순환전류",
+          "임피던스",
+          "불평형",
+        ];
+        bank[7].focus = [
+          "중성점",
+          "상전압",
+          "선간전압",
+          "1/√3",
+          "제3고조파",
+          "강압용",
+          "승압용",
+          "전원 공급",
+          "유도장해",
+          "30°",
+        ];
+        for (const [id, extra] of [
+          [241, ["√(V₃² + V₅² + … + Vₙ²) / V₁"]],
+          [374, ["Sₙ / √t"]],
+          [165, ["Y-△"]],
+        ]) {
+          if (bank[id].focus) bank[id].focus.push(...extra);
+        }
         bank[6].memo = "장점은 고·브·대 — 고조파, V결선, 대전류";
         bank[6].principle =
           "△ 안에 닫힌 길이 있어 제3고조파 전류가 내부에서 순환합니다. 한 대가 빠져도 두 대로 V결선 운전이 가능합니다. 평형 부하에서 각 권선에는 선전류의 약 58%만 흐르므로 대전류에 유리합니다.";
@@ -1805,7 +2044,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
           drills = l.flatMap((i) => children[i]);
         tab = +(c >= 12);
         const block = (a, sub) =>
-          `<section class="panel route"><div class="row"><b>${sub ? "한 항목씩" : "기출 전체 문항"}</b><small>${done(a)} / ${a.length} 정답</small></div>${bar(done(a), a.length)}<p>${sub ? "학습은 전체 답안부터 읽고, 테스트는 세부 질문부터 풉니다." : "실제 문항 단위로 답안을 완성합니다."}</p><div class="buttons"><button class="soft" onclick="pick(${k},${sub},false)">학습 ${Math.min(count, a.length)}개</button><button class="primary" onclick="pick(${k},${sub},true)">테스트 ${Math.min(count, a.length)}개</button></div></section>`;
+          `<section class="panel route"><div class="row"><b>${sub ? "한 항목씩" : "기출 전체 문항"}</b><small>${done(a)} / ${a.length} 정답</small></div>${bar(done(a), a.length)}<p>${sub ? "학습은 전체 답안부터 읽고, 테스트는 세부 질문부터 풉니다." : "실제 문항 단위로 답안을 완성합니다."}</p><div class="buttons"><button class="soft" onclick="pick(${k},${sub},false)">학습 ${Math.min(count, a.length)}개</button><button class="primary" onclick="pick(${k},${sub},true)">테스트 ${Math.min(count, a.length)}개</button></div>${!sub && rich ? `<button class="typeTopic" onclick="pick(${k},false,false,true)">타이핑 학습 ${Math.min(count, a.length)}개 →</button>` : ""}</section>`;
         show(
           `<button class="pill" onclick="chapter(${c})">${icon("back")}${names[c]}</button><div class="section"><h2>${title}</h2><p>미응시 → 오답 → 정답 순으로 연습합니다.</p></div><div class="row amount"><b>한 번에</b><div class="tabs">${[1, 3, 5, 10, 10000].map((n) => `<button class="${count === n ? "on" : ""}" onclick="setCount(${k},${n})">${n === 10000 ? "전체" : n + "개"}</button>`).join("")}</div></div><div class="grid routes">${drills.length ? block(drills, true) : ""}${block(l, false)}</div><h3>문제별로 선택</h3>${rows(l)}`,
         );
@@ -1814,7 +2053,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         count = n;
         topic(k);
       }
-      function pick(k, sub, quiz) {
+      function pick(k, sub, quiz, typing = false) {
         const [name, l] = topics[k],
           a = sub ? l.flatMap((i) => children[i]) : l;
         const rank = (i) =>
@@ -1822,7 +2061,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         const list = (sub && !quiz ? [...a] : shuffle(a))
           .sort((a, b) => rank(a) - rank(b))
           .slice(0, count);
-        start(list, sub ? "항목 연습" : name, quiz);
+        start(list, sub ? "항목 연습" : name, quiz, false, typing);
       }
       function subPrompt(q) {
         if (!q.cue) return "";
@@ -1986,7 +2225,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         document.querySelector(".slots input,textarea")?.focus();
       }
       function inputs(s, q) {
-        if (!s.quiz) return "";
+        if (!s.quiz && !s.typing) return "";
         const hint =
           s.retain && !s.open
             ? `<p class="blue">${result().earned}개 유지 · 부족한 ${result().total - result().earned}개만 작성하세요.</p>`
@@ -2016,7 +2255,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         let notice = "",
           body = "";
         if (q.ans) {
-          if (s.quiz) notice = report();
+          if (s.quiz || s.typing) notice = report();
           const guess = norm(s.draft);
           const render = (line) =>
             line
@@ -2031,7 +2270,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
             .split("\n")
             .map((line) => "<div>" + render(line) + "</div>")
             .join("")}</div>`;
-          if (!s.quiz)
+          if (!s.quiz && !s.typing)
             body +=
               '<button class="recall" onclick="maskLines(this)">한 줄씩 가리기</button>';
           if (q.explain)
@@ -2040,7 +2279,7 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         const original = q.ans
           ? ""
           : q.a.map((a) => photo(a, "원문 정답")).join("");
-        return `<div class="answer">${notice}${body}${originOf(i)}${original}<p>${s.quiz ? "정답으로 저장하면 오답노트에서 제외됩니다." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
+        return `<div class="answer">${notice}${body}${originOf(i)}${original}<p>${s.quiz ? "정답으로 저장하면 오답노트에서 제외됩니다." : s.typing ? "실전 테스트에서 다시 작성해 보세요." : "답안을 가리고 다시 떠올려 보세요."}</p></div>`;
       }
       function maskLines(el) {
         const wrap = el.previousElementSibling;
@@ -2200,6 +2439,17 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
       function deltaButtons() {
         return `<div class="buttons"><button class="soft" onclick="start([901],'장점 3가지',true)">장점 3개 쓰기</button><button class="soft" onclick="start([902],'단점 3가지',true)">단점 3개 쓰기</button></div>`;
       }
+      const writer = Typing.create({
+        db,
+        bank,
+        save,
+        study,
+        start,
+        esc,
+        inputs,
+        main,
+        shuffle,
+      });
       function study() {
         const s = db.s,
           i = s.list[s.pos],
@@ -2256,16 +2506,20 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         const table = renderTable(q);
         const prompt = !q.ans ? art || text : text + subPrompt(q) + table;
         const guided = s.stage != null && !s.quiz;
-        const actions = guided
-          ? `${s.stage || s.pos ? '<button class="soft" onclick="lessonStep(true)">이전</button>' : ""}<button class="primary" onclick="lessonStep()">${last ? stageNames[s.stage + 1] + " 시작" : "다음 문제"}</button>`
-          : !s.open
-            ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
-            : s.quiz
-              ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
-              : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
+        const writing = s.typing && !s.quiz;
+        const actions = writing
+          ? writer.actions()
+          : guided
+            ? `${s.stage || s.pos ? '<button class="soft" onclick="lessonStep(true)">이전</button>' : ""}<button class="primary" onclick="lessonStep()">${last ? stageNames[s.stage + 1] + " 시작" : "다음 문제"}</button>`
+            : !s.open
+              ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">${s.quiz && q.ans ? "채점하기" : "정답 확인"}</button>`
+              : s.quiz
+                ? '<button class="bad" onclick="advance(false)">오답으로 저장</button><button class="primary" onclick="advance(true)">정답으로 저장</button>'
+                : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`;
         show(
-          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${guided ? lesson(i) : inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
+          `<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue grow">${label(i)}</b>${q.ans ? audioButton(i) : ""}${mark(i)}</div><small>${q.meta ? esc(q.meta) + " · " : ""}원문 ${q.p}쪽</small><div class="topicname">${topics[topicById[i]][0]}</div>${prompt}${guided && !writing ? `<button class="typeSingle" onclick="start([${i}],'한 문제 타이핑',false,false,true)">이 문제 타이핑 연습 →</button>` : ""}${writing ? writer.content(i) : guided ? lesson(i) : inputs(s, q)}${s.open ? reveal(i) : ""}</section><div class="buttons">${actions}</div></div>`,
         );
+        writer.bind();
       }
       function advance(ok) {
         let s = db.s,
@@ -2296,10 +2550,11 @@ ${reviewPanel()}${toolbar()}<div id="units"><div class="row section"><h2>단원�
         let a = s.miss,
           n = s.list.length;
         show(
-          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div>${parents.includes(6) && s.list.some((i) => i >= 1000) ? deltaButtons() : ""}${parents.length ? `<div class="buttons"><button class="soft" onclick="topic(${k})">주제 선택</button><button class="primary" onclick="start([${parents}],'기출 연결',true)">원문제 ${parents.length}개 풀기</button></div>` : ""}</div>`,
+          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : s.typing ? `<button class="primary" onclick="daily('typing')">다음 타이핑 세트</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div>${parents.includes(6) && s.list.some((i) => i >= 1000) ? deltaButtons() : ""}${parents.length ? `<div class="buttons"><button class="soft" onclick="topic(${k})">주제 선택</button><button class="primary" onclick="start([${parents}],'기출 연결',true)">원문제 ${parents.length}개 풀기</button></div>` : ""}</div>`,
         );
       }
       Object.assign(window, {
+        writer,
         beginParts,
         lessonStep,
         uncover,
