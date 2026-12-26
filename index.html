@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./180.png" />
+  <link rel="icon" href="./192.png" />
+  <meta name="theme-color" content="#2959ed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="볼트노트" />
+  <title>볼트노트 · 전기기사 실기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f8fc;
+      color: #182540;
+      font:
+        16px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        "Pretendard",
+        "Noto Sans KR",
+        sans-serif;
+      letter-spacing: -0.035em;
+      word-break: keep-all;
+    }
+    button,
+    textarea,
+    input {
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+    }
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+    button:hover {
+      filter: brightness(0.95);
+      color: #275ae2;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    svg {
+      vertical-align: middle;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e6eaf1;
+    }
+    header > div,
+    main {
+      width: min(1060px, 92%);
+      margin: auto;
+    }
+    header > div,
+    .row,
+    nav,
+    .buttons,
+    .logo,
+    .pill,
+    .unit,
+    .tabs,
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .row,
+    header > div,
+    .stats {
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 850;
+      gap: 9px;
+    }
+    .logo b {
+      display: grid;
+      place-items: center;
+      background: #2c5bf1;
+      color: white;
+      border-radius: 11px;
+      width: 35px;
+      height: 35px;
+    }
+    nav {
+      gap: 30px;
+    }
+    nav button {
+      padding: 23px 2px 20px;
+      border-bottom: 3px solid transparent;
+      color: #66738c;
+      font-size: 15px;
+    }
+    nav .on {
+      color: #275af0;
+      border-color: currentColor;
+    }
+    nav svg,
+    .pill svg {
+      margin-right: 6px;
+      vertical-align: -4px;
+    }
+    main {
+      padding: 35px 0 50px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.95fr 1fr;
+      gap: 20px;
+    }
+    .panel,
+    .unit {
+      border-radius: 20px;
+      background: white;
+      border: 1px solid #e1e6f0;
+      box-shadow: 0 3px 6px #1e335105;
+    }
+    .banner {
+      border-radius: 21px;
+      background: linear-gradient(115deg, #214ad8, #416fff);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      padding: 31px 34px;
+    }
+    .art {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 55%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .copy {
+      position: relative;
+    }
+    .tag {
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: #dce7ff;
+      font-weight: 650;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -0.055em;
+      margin: 10px 0 3px;
+    }
+    p,
+    small,
+    .muted {
+      color: #6c7890;
+      font-size: 14px;
+    }
+    .banner p {
+      color: #e2ebff;
+    }
+    .primary,
+    .soft,
+    .start,
+    .bad {
+      padding: 13px 23px;
+      border-radius: 12px;
+      background: #2959ed;
+      color: white;
+      min-height: 49px;
+    }
+    .primary:hover,
+    .start:hover,
+    .bad:hover {
+      color: inherit;
+      filter: brightness(0.92);
+    }
+    .primary:hover {
+      color: white;
+    }
+    .start {
+      background: white;
+      color: #224bd2;
+      margin-top: 27px;
+    }
+    .start svg {
+      margin-left: 15px;
+    }
+    .summary {
+      padding: 25px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .summary h3 {
+      font-size: 17px;
+    }
+    .blue {
+      color: #285bf2;
+    }
+    .summary strong {
+      font-size: 32px;
+    }
+    .bar {
+      height: 7px;
+      border-radius: 20px;
+      background: #e9edf5;
+      overflow: hidden;
+    }
+    .bar div {
+      background: #3766f6;
+      height: 100%;
+      border-radius: 20px;
+    }
+    .stats {
+      border-top: 1px solid #edf0f6;
+      padding-top: 15px;
+      margin-top: 19px;
+    }
+    .stats button {
+      font-size: 14px;
+      color: #657189;
+    }
+    .stats b {
+      color: #21304a;
+      margin-left: 6px;
+      font-size: 17px;
+    }
+    .section {
+      margin: 35px 0 17px;
+    }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.045em;
+    }
+    .tabs {
+      background: #e9edf5;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 0;
+    }
+    .tabs button {
+      font-size: 14px;
+      color: #66738b;
+      padding: 8px 18px;
+      border-radius: 9px;
+    }
+    .tabs .on {
+      background: white;
+      color: #2859e7;
+      box-shadow: 0 2px 4px #28395d12;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .unit {
+      text-align: left;
+      padding: 21px;
+      gap: 17px;
+      border-radius: 16px;
+    }
+    .unit:hover {
+      border-color: #98b1ff;
+      background: #fff;
+      filter: none;
+    }
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      border-radius: 14px;
+      background: #edf2ff;
+      color: #315ee6;
+    }
+    .unit:nth-child(3n + 2) .icon {
+      background: #e3f7f5;
+      color: #118d87;
+    }
+    .unit:nth-child(3n) .icon {
+      background: #fff3df;
+      color: #d48419;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .unit .bar {
+      height: 5px;
+      margin-top: 12px;
+    }
+    .unit small {
+      font-size: 13px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .unit .muted {
+      font-size: 12px;
+      margin-right: 9px;
+      font-weight: 600;
+      color: #8391aa;
+    }
+    .unit > svg {
+      color: #95a1b6;
+    }
+    .soft {
+      background: #eaf0ff;
+      color: #2554df;
+    }
+    .bad {
+      background: #fff0ed;
+      color: #c7422f;
+    }
+    .study {
+      max-width: 810px;
+      margin: auto;
+    }
+    .card {
+      padding: 30px;
+      margin: 20px 0;
+    }
+    .question {
+      font-size: 22px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      margin: 22px 0;
+      line-height: 1.65;
+    }
+    .paper {
+      width: 100%;
+      display: block;
+      cursor: zoom-in;
+      margin: 16px auto;
+    }
+    .answer {
+      border-top: 1px solid #dee5ee;
+      padding-top: 19px;
+      margin-top: 22px;
+    }
+    .buttons > * {
+      flex: 1;
+    }
+    .buttons {
+      margin-top: 22px;
+    }
+    .pill {
+      font-size: 14px;
+      color: #526483;
+      min-height: 42px;
+    }
+    .mark {
+      height: 44px;
+      width: 44px;
+      border-radius: 12px;
+      color: #818da4;
+      background: #f4f6fa;
+    }
+    .mark.on {
+      color: #2959ed;
+      background: #e9f0ff;
+    }
+    .mark.on svg {
+      fill: currentColor;
+    }
+    textarea,
+    input {
+      border: 1px solid #dbe1ef;
+      background: #fafbff;
+      border-radius: 12px;
+      width: 100%;
+      padding: 15px;
+      resize: vertical;
+    }
+    textarea {
+      margin-top: 10px;
+      min-height: 140px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #8390a5;
+      margin: 35px 0;
+    }
+    dialog {
+      width: min(94%, 1150px);
+      border: 0;
+      border-radius: 17px;
+      padding: 18px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #0c1538aa;
+    }
+    dialog img {
+      width: 100%;
+      min-width: 900px;
+    }
+    dialog .row {
+      position: sticky;
+      top: 0;
+      left: 0;
+      background: white;
+      padding-bottom: 8px;
+    }
+    .empty {
+      text-align: center;
+      padding: 50px 15px;
+    }
+    .empty p {
+      margin: 12px 0 24px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #edf0fa;
+      gap: 14px;
+    }
+    .item .grow {
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item small {
+      display: block;
+    }
+    .list {
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .set {
+      padding: 17px 20px;
+      display: block;
+    }
+    .set b {
+      font-size: 17px;
+    }
+    .set p {
+      margin-top: 3px;
+    }
+    @media (max-width: 850px) {
+      .hero {
+        grid-template-columns: 1.65fr 1fr;
+        gap: 12px;
+      }
+      .banner,
+      .summary {
+        padding: 22px;
+      }
+      .art {
+        right: -6%;
+      }
+      .unit {
+        padding: 16px;
+        gap: 10px;
+      }
+      .unit .muted {
+        display: none;
+      }
+      .icon {
+        width: 40px;
+        height: 40px;
+      }
+      .summary {
+        padding: 20px;
+      }
+      nav {
+        gap: 16px;
+      }
+    }
+    @media (max-width: 700px) {
+      header > div {
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 14px;
+      }
+      .logo {
+        font-size: 19px;
+      }
+      .logo b {
+        width: 30px;
+        height: 30px;
+      }
+      nav {
+        width: 100%;
+        justify-content: space-around;
+        gap: 4px;
+      }
+      nav button {
+        font-size: 14px;
+        padding: 12px 0;
+      }
+      .grid,
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        gap: 10px;
+      }
+      main {
+        padding-top: 18px;
+      }
+      .summary {
+        padding: 16px 20px;
+      }
+      .summary strong {
+        font-size: 23px;
+      }
+      .stats {
+        margin-top: 10px;
+        padding-top: 8px;
+      }
+      .section {
+        margin: 25px 0 14px;
+      }
+      .tabs button {
+        padding: 7px 10px;
+      }
+      .art {
+        opacity: 0.8;
+        right: -10%;
+      }
+      .banner {
+        padding: 22px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      .start {
+        margin-top: 19px;
+      }
+      .card {
+        padding: 17px;
+      }
+      .question {
+        font-size: 19px;
+      }
+      .buttons button {
+        padding: 13px 8px;
+      }
+      .unit .muted {
+        display: inline;
+      }
+      .item {
+        padding: 13px 10px;
+      }
+      .paper {
+        width: 104%;
+        margin-left: -2%;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <button class="logo" onclick="window.home?.()">
+        <b
+          ><svg width="23" height="23" viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              d="M14 1 3 14h8l-1 9 11-14h-8Z"
+            /></svg></b
+        >볼트노트
+      </button>
+      <nav></nav>
+    </div>
+  </header>
+  <main></main>
+  <footer id="offline">오프라인 사용 준비 중</footer>
+  <dialog onclick="if(event.target.tagName!=='IMG')this.close()"></dialog>
+  <template id="land"
+    ><svg
+      viewBox="0 0 360 250"
+      preserveAspectRatio="xMaxYMax slice"
+      class="art"
+    >
+      <defs>
+        <g
+          id="tower"
+          stroke="currentColor"
+          stroke-width="2.1"
+          fill="none"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M-44 218 -16 121 -8 30 0 0 8 30 16 121 44 218M-31 218 -14 188H14L31 218M-23 146H23M-16 121H16M-13 85H13M-10 52H10M-8 30H8M-9 30 10 52 -13 85 16 121 -23 146 33 184 -44 218M9 30 -10 52 13 85 -16 121 23 146 -33 184 44 218M-10 52H-54L-8 30M10 52H54L8 30M-13 85H-63L-12 62M13 85H63L12 62M-16 121H-71L-14 96M16 121H71L14 96"
+          />
+          <path
+            d="M-54 52v12M54 52v12M-63 85v12M63 85v12M-71 121v12M71 121v12"
+            stroke-width="4"
+            stroke-dasharray="2 1"
+          />
+        </g>
+      </defs>
+      <circle cx="265" cy="92" r="56" fill="#ffdb81" />
+      <path
+        fill="#b4dbff"
+        opacity=".26"
+        d="M10 250 115 172 149 189 259 128 360 167V250"
+      />
+      <g fill="none" stroke="#d8ecff" opacity=".76">
+        <path
+          d="M-20 31Q167 148 211 57Q270 100 380 13M0 55Q143 166 171 108Q81 146 1 75M171 108Q100 150 40 127M251 108Q313 144 368 53M258 133Q326 166 369 99M265 161Q330 196 385 121M35 108Q146 225 164 133M56 149Q135 225 157 161"
+        />
+      </g>
+      <use
+        href="#tower"
+        transform="translate(90 140) scale(.49)"
+        color="#96befc"
+      />
+      <path fill="#294fbe" d="M0 250Q87 202 157 220T360 176V250" />
+      <use
+        href="#tower"
+        transform="translate(211 57) scale(.79)"
+        color="#142e84"
+      />
+      <path fill="#193996" d="M23 250Q139 215 241 223L360 203V250" />
+      <path
+        fill="#eff7ff"
+        opacity=".75"
+        d="M100 80q5-9 17-8 11-20 27 0 11-3 18 8ZM293 141q7-9 15-8 12-21 28 0 11-2 16 8Z"
+      /></svg
+  ></template>
+  <script>
+    const root = document.querySelector("main");
+    const cacheStatus = document.querySelector("#offline");
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js", { scope: "./" })
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          cacheStatus.textContent = "오프라인 사용 준비 완료";
+        })
+        .catch(
+          () =>
+            (cacheStatus.textContent =
+              "오프라인 설치 실패 · 인터넷 연결 후 다시 열어 주세요."),
+        );
+    } else
+      cacheStatus.textContent =
+        "이 브라우저에서는 오프라인 설치가 지원되지 않습니다.";
+    function storage(write) {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("voltnote-private-v1", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("library");
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result,
+            tx = db.transaction("library", write ? "readwrite" : "readonly"),
+            store = tx.objectStore("library");
+          const op = write
+            ? store.put(write, "questions")
+            : store.get("questions");
+          tx.oncomplete = () => {
+            db.close();
+            resolve(op.result);
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      });
+    }
+    function validate(data) {
+      const counts = [
+        41, 85, 35, 19, 37, 40, 26, 21, 19, 10, 20, 48, 18, 3, 5, 8,
+      ];
+      let i = 0;
+      const png = (s) =>
+        typeof s === "string" &&
+        s.startsWith("iVBORw0KGgo") &&
+        !/[^A-Za-z0-9+/=]/.test(s);
+      if (!Array.isArray(data) || data.length !== 435) return false;
+      for (let c = 0; c < counts.length; c++)
+        for (let n = 1; n <= counts[c]; n++) {
+          const q = data[i++];
+          if (
+            !q ||
+            q.c !== c ||
+            q.n !== n ||
+            !Number.isInteger(q.p) ||
+            typeof q.t !== "string" ||
+            (q.pic !== "" && !png(q.pic)) ||
+            (q.more !== undefined && !png(q.more)) ||
+            !Array.isArray(q.a) ||
+            !q.a.length ||
+            !q.a.every(png)
+          )
+            return false;
+        }
+      return true;
+    }
+    async function boot() {
+      let data;
+      try {
+        data = await storage();
+      } catch {
+        root.textContent =
+          "기기 저장소를 열 수 없습니다. 일반 Safari 창에서 다시 시도하세요.";
+        return;
+      }
+      if (data && validate(data)) {
+        launch(data);
+        return;
+      }
+      const standalone =
+        matchMedia("(display-mode: standalone)").matches ||
+        navigator.standalone;
+      root.innerHTML = `<div class="study"><div class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기</div><h1>볼트노트</h1><p>단답 401문제 · 감리 34문제</p></div></div>
+ <section class="panel card"><h2>개인 문제집 불러오기</h2>
+ ${standalone ? "" : '<p style="margin-top:18px"><b>아이패드에서 처음이라면</b><br>Safari 공유 메뉴에서 ‘홈 화면에 추가’를 누른 뒤 볼트노트 아이콘으로 다시 열어 주세요. Safari와 설치된 앱의 저장 공간은 분리될 수 있습니다.</p>'}
+ <p style="margin:18px 0">파일 앱에 저장한 <b>VoltNote-435.json</b>을 선택하세요. 문제집은 서버로 전송되지 않고 이 기기에만 저장됩니다.</p>
+ <input hidden type="file" id="file" accept=".json,application/json"><button class="primary" id="load">문제집 선택</button><p id="msg" role="status" style="margin-top:16px"></p></section></div>`;
+      const picker = document.querySelector("#file"),
+        btn = document.querySelector("#load"),
+        msg = document.querySelector("#msg");
+      btn.onclick = () => picker.click();
+      picker.onchange = async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        btn.disabled = true;
+        msg.textContent = "문제집을 확인하고 있습니다.";
+        try {
+          if (file.size > 40000000) throw Error();
+          const data = JSON.parse(await file.text());
+          if (!validate(data)) throw Error();
+          try {
+            await storage(data);
+          } catch {
+            msg.textContent = "저장 공간을 확인하고 다시 시도하세요.";
+            return;
+          }
+          launch(data);
+        } catch {
+          msg.textContent = "올바른 VoltNote-435.json 파일을 선택해 주세요.";
+        } finally {
+          btn.disabled = false;
+          picker.value = "";
+        }
+      };
+    }
+    boot();
+
+    function launch(bank) {
+      const names = [
+        "변압기",
+        "수·변전설비",
+        "전기공사",
+        "전동기",
+        "전선로",
+        "접지",
+        "조명",
+        "축전지",
+        "콘덴서",
+        "퓨즈",
+        "피뢰기·서지흡수기",
+        "기타",
+        "전력시설물 공사감리업무 수행지침",
+        "설계감리업무 수행지침",
+        "전기안전관리자의 직무에 관한 고시",
+        "기타 규정 감리",
+      ];
+      const paths = {
+        home: "M3 10 12 3 21 10V21H15V14H9V21H3Z",
+        wrong: "M5 3H20V21H5Q2 19 5 17H20M4 18V5Q4 3 6 3M10 7L15 12M15 7L10 12",
+        star: "M6 3H18V21L12 17L6 21Z",
+        right: "M9 5L16 12L9 19",
+        back: "M15 5L8 12L15 19",
+        arrow: "M4 12H20M13 5L20 12L13 19",
+        book: "M12 6Q7 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q17 3 12 6V21",
+        bolt: "M14 2L4 14H11L10 22L20 10H13Z",
+      };
+      const symbols = [
+        "M2 5H5a3.5 3.5 0 010 7 3.5 3.5 0 010 7H2M22 5H19a3.5 3.5 0 000 7 3.5 3.5 0 000 7H22M11 3V21M13 3V21",
+        "M4 3H20V21H4ZM7 7H17M7 11H17M8 16H9M15 16H16",
+        "M8 2V8M16 2V8M5 8H19V12A7 7 0 015 12ZM12 19V22",
+        "M21 12A9 9 0 1121 11.99M8 15V9L12 13 16 9V15",
+        "M2 21L12 2 22 21M5 8H19M3 13H21M6 20L16 13M18 20L8 13",
+        "M12 2V12M3 12H21M6 16H18M9 20H15",
+        "M8 16A7 7 0 1116 16L15 18H9ZM10 21H14",
+        "M2 6H20V18H2ZM22 10V14M6 12H10M8 10V14M14 12H16",
+        "M2 12H9M9 5V19M15 5V19M15 12H22",
+        "M2 12H22M6 8H18V16H6Z",
+        paths.bolt,
+        paths.book,
+      ];
+      function icon(k, w = 19) {
+        return (
+          '<svg width="' +
+          w +
+          '" height="' +
+          w +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+          (paths[k] || symbols[k] || paths.book) +
+          '"/></svg>'
+        );
+      }
+      const main = document.querySelector("main"),
+        nav = document.querySelector("nav"),
+        dlg = document.querySelector("dialog"),
+        ids = bank.map((q, i) => i),
+        chap = names.map((_, c) => ids.filter((i) => bank[i].c === c)),
+        key = "voltnote.v1";
+      let db = { grade: {}, marks: {}, s: null },
+        mode = 0,
+        tab = 0,
+        persist = true;
+      try {
+        db = JSON.parse(localStorage.getItem(key)) || db;
+      } catch {
+        persist = false;
+      }
+      function save() {
+        try {
+          localStorage.setItem(key, JSON.stringify(db));
+        } catch {
+          persist = false;
+        }
+      }
+      const wrong = () => ids.filter((i) => db.grade[i] === false),
+        marks = () => ids.filter((i) => db.marks[i]),
+        done = (l) => l.filter((i) => db.grade[i] === true).length,
+        bar = (a, b) =>
+          '<div class="bar"><div style="width:' +
+          (a / b) * 100 +
+          '%"></div></div>',
+        pad = (n) => String(n).padStart(2, "0"),
+        esc = (s) =>
+          s
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;"),
+        label = (i) =>
+          (bank[i].c < 12 ? "단답" : "감리") +
+          " · " +
+          names[bank[i].c] +
+          " " +
+          pad(bank[i].n) +
+          "번";
+      function show(html, m = 0) {
+        mode = m;
+        save();
+        nav.innerHTML = ["학습 홈", "오답노트", "북마크"]
+          .map(
+            (v, i) =>
+              '<button class="' +
+              (m == i ? "on" : "") +
+              '" onclick="' +
+              (i ? "collection(" + i + ")" : "home()") +
+              '">' +
+              icon(["home", "wrong", "star"][i]) +
+              v +
+              "</button>",
+          )
+          .join("");
+        main.innerHTML =
+          html +
+          "<footer>다산에듀 전기(산업)기사 실기 · 개인 학습용<br>" +
+          (persist
+            ? "이 브라우저에 학습 기록이 저장됩니다."
+            : "저장 공간에 접근할 수 없어 새로고침 시 기록이 사라집니다.") +
+          "</footer>";
+        scrollTo(0, 0);
+      }
+      function home(t = tab) {
+        tab = t;
+        let s = db.s,
+          n = done(ids),
+          next = ids.find((i) => db.grade[i] !== true) ?? 0,
+          c = bank[next].c;
+        show(`<div class="hero"><section class="banner">${document.querySelector("#land").innerHTML}<div class="copy"><div class="tag">전기기사 실기　/　1988 – 2025</div><h1>${s ? "이어서 공부하기" : n === 435 ? "전 문항 복습하기" : "오늘의 10문제"}</h1><p>${s ? s.title + " · " + phase(s) + " " + (s.pos + 1) + " / " + s.list.length : "단답·감리 기출로 실기 준비하기"}</p><button class="start" onclick="${s ? "study()" : "daily()"}">${s ? "이어하기" : "학습 시작"} ${icon("arrow")}</button></div></section>
+<section class="panel summary"><div class="row"><h3>전체 학습 진도</h3><b class="blue">${Math.floor((n / 435) * 100)}%</b></div><div style="margin:8px 0"><strong>${n}</strong> <small>/ 435문제 정답</small></div>${bar(n, 435)}<div class="stats"><button onclick="collection(1)">오답 <b>${wrong().length}</b></button><button onclick="collection(2)">북마크 <b>${marks().length}</b></button></div></section></div>
+<div class="row section"><h2>단원별 학습</h2><div class="tabs"><button class="${!t ? "on" : ""}" onclick="home(0)">단답 401</button><button class="${t ? "on" : ""}" onclick="home(1)">감리 34</button></div></div><div class="grid">${names.map((name, i) => (Number(i >= 12) != t ? "" : `<button class="unit" onclick="chapter(${i})"><span class="icon">${icon(i, 26)}</span><div class="grow"><div class="row"><div><span class="muted">${pad((i % 12) + 1)}</span>${name}</div><small>${done(chap[i])} / ${chap[i].length}</small></div>${bar(done(chap[i]), chap[i].length)}</div>${icon("right")}</button>`)).join("")}</div>`);
+      }
+      function chapter(c) {
+        tab = +(c >= 12);
+        let l = chap[c];
+        show(
+          `<button class="pill" onclick="home()">${icon("back")} 단원 목록</button><div class="row section"><h2>${names[c]}</h2><small>총 ${l.length}문제</small></div><div class="grid">${Array.from(
+            { length: Math.ceil(l.length / 10) },
+            (_, k) => {
+              let a = l.slice(k * 10, k * 10 + 10);
+              return `<button class="unit set" onclick="start([${a}],'세트 ${k + 1}번')"><div class="row"><b>세트 ${pad(k + 1)}　${k * 10 + 1}–${k * 10 + a.length}번</b>${icon("right")}</div><p>정답 ${done(a)} / ${a.length}</p>${bar(done(a), a.length)}</button>`;
+            },
+          ).join(
+            "",
+          )}</div><div class="section"><h2>문제 목록</h2></div>${rows(l)}`,
+        );
+      }
+      function rows(l) {
+        return (
+          '<section class="panel list">' +
+          l
+            .map(
+              (i) =>
+                `<div class="item"><button class="grow" onclick="start([${i}],'개별 학습')"><small>${label(i)} · ${bank[i].p}쪽 · ${db.grade[i] === true ? "정답" : db.grade[i] === false ? "오답" : "미응시"}</small>${esc(bank[i].t)}</button>${mark(i)}</div>`,
+            )
+            .join("") +
+          "</section>"
+        );
+      }
+      function collection(m) {
+        let l = m == 1 ? wrong() : marks();
+        show(
+          `<div class="row section"><h2>${m == 1 ? "오답노트" : "북마크"} · ${l.length}</h2>${l.length ? `<button class="primary" onclick="start([${l.slice(0, 10)}],'${m == 1 ? "오답" : "북마크"} 복습',${m == 1})">${Math.min(l.length, 10)}문제 복습</button>` : ""}</div>${l.length ? rows(l) : `<div class="panel empty">${icon(m == 1 ? "wrong" : "star", 35)}<p>${m == 1 ? "틀린 문제가 여기에 모입니다." : "문제 오른쪽의 북마크를 눌러 저장하세요."}</p><button class="soft" onclick="home()">학습 홈으로</button></div>`}`,
+          m,
+        );
+      }
+      function mark(i) {
+        return `<button aria-label="북마크" aria-pressed="${!!db.marks[i]}" class="mark ${db.marks[i] ? "on" : ""}" onclick="toggle(${i},this)">${icon("star", 22)}</button>`;
+      }
+      function toggle(i, el) {
+        db.marks[i] = !db.marks[i];
+        save();
+        if (mode == 2) collection(2);
+        else {
+          el.classList.toggle("on");
+          el.setAttribute("aria-pressed", db.marks[i]);
+        }
+      }
+      function daily() {
+        let l = ids.filter((i) => db.grade[i] === undefined).concat(wrong());
+        start((l.length ? l : shuffle(ids)).slice(0, 10), "오늘의 학습");
+      }
+      function shuffle(a) {
+        a = [...a];
+        for (let j = a.length - 1; j > 0; j--) {
+          let k = Math.floor(Math.random() * (j + 1));
+          [a[j], a[k]] = [a[k], a[j]];
+        }
+        return a;
+      }
+      function start(l, title, quiz = false, force = false) {
+        if (
+          db.s &&
+          !force &&
+          !confirm(
+            "기존 세트를 종료하고 새로 시작할까요? 채점 기록과 북마크는 유지됩니다.",
+          )
+        )
+          return;
+        db.s = {
+          list: l,
+          title,
+          quiz,
+          pos: 0,
+          miss: [],
+          draft: "",
+          open: false,
+        };
+        study();
+      }
+      const phase = (s) => (s.quiz ? "주관식 테스트" : "문제 학습");
+      function zoom(el) {
+        dlg.innerHTML =
+          '<div class="row"><b>원문 확대</b><button class="soft">닫기</button></div><img src="' +
+          el.src +
+          '">';
+        dlg.showModal();
+        dlg.scrollTo(0, 0);
+      }
+      const photo = (src, title) =>
+        `<img class="paper" alt="${title}" src="data:image/png;base64,${src}" onclick="zoom(this)">`;
+      function study() {
+        let s = db.s,
+          i = s.list[s.pos],
+          q = bank[i],
+          last = s.pos + 1 === s.list.length;
+        show(`<div class="study"><div class="row"><button class="pill" onclick="home()">${icon("back")} 학습 홈</button><b>${phase(s)}</b><small>${s.pos + 1} / ${s.list.length}</small></div>${bar(s.pos + 1, s.list.length)}<section class="panel card"><div class="row"><b class="blue">${label(i)}</b>${mark(i)}</div>${q.pic ? photo(q.pic, "기출 문제") + (q.more ? photo(q.more, "계속") : "") : '<h2 class="question">' + esc(q.t) + "</h2>"}<small>원문 ${q.p}쪽 · ${q.pic ? "이미지를 누르면 확대됩니다" : s.quiz ? "주관식" : "답을 떠올린 후 확인하세요"}</small>
+${s.quiz ? `<textarea aria-label="내 답안" placeholder="답을 입력하세요. 종이에 풀었다면 바로 정답을 확인하세요." oninput="db.s.draft=this.value;save()" ${s.open ? "readonly" : ""}>${esc(s.draft)}</textarea>` : ""}
+${s.open ? `<div class="answer"><b class="blue">원문 정답${q.c >= 12 ? " 및 해설" : ""}</b>${q.a.map((a) => photo(a, "원문 정답")).join("")}<p>${s.quiz ? "내 답과 원문을 비교해 직접 채점하세요." : "이미지를 누르면 확대됩니다."}</p></div>` : ""}</section><div class="buttons">${!s.open ? `${!s.quiz && s.pos ? '<button class="soft" onclick="db.s.pos--;study()">이전</button>' : ""}<button class="primary" onclick="db.s.open=true;study();document.querySelector('.answer').scrollIntoView({block:'nearest'})">정답 확인</button>` : s.quiz ? '<button class="bad" onclick="advance(false)">틀렸어요</button><button class="primary" onclick="advance(true)">맞았어요</button>' : `<button class="soft" onclick="db.s.open=false;study()">정답 가리기</button><button class="primary" onclick="advance()">${last ? "테스트 시작" : "다음 문제"}</button>`}</div></div>`);
+      }
+      function advance(ok) {
+        let s = db.s,
+          i = s.list[s.pos];
+        if (s.quiz) {
+          db.grade[i] = ok;
+          if (!ok) s.miss.push(i);
+        }
+        s.open = false;
+        s.draft = "";
+        if (++s.pos < s.list.length) return study();
+        if (!s.quiz) return start(shuffle(s.list), s.title, true, true);
+        db.s = null;
+        let a = s.miss,
+          n = s.list.length;
+        show(
+          `<div class="study panel empty"><b class="blue">테스트 완료</b><h1>${n}문제 중 ${n - a.length}문제 정답</h1><p>${a.length ? "틀린 문제만 다시 풀어보세요." : "모두 맞혔어요!"}</p><div class="buttons"><button class="soft" onclick="home()">학습 홈</button>${a.length ? `<button class="primary" onclick="start([${a}],'오답 반복',true)">오답 ${a.length}문제 다시 풀기</button>` : '<button class="primary" onclick="daily()">다음 세트</button>'}</div></div>`,
+        );
+      }
+      Object.assign(window, {
+        icon,
+        save,
+        show,
+        home,
+        chapter,
+        rows,
+        collection,
+        mark,
+        toggle,
+        daily,
+        shuffle,
+        start,
+        zoom,
+        study,
+        advance,
+        db,
+      });
+      home();
+    }
+  </script>
+</html>
